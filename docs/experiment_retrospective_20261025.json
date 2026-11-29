@@ -1,0 +1,188 @@
+{
+  "schema": "experiment-retrospective-policy-v1",
+  "date": "2026-10-25",
+  "review_root": "artifacts/reviews/experiment_retrospective_20261025",
+  "rules": [
+    {
+      "id": "separate_decisions",
+      "rule": "保留证据、继续研究、接纳主线分别决定。局部改善可以保留，但必须与退步同时列出。",
+      "evidence": "boundary_guard比旧基线局部好，却输给同预算continued。"
+    },
+    {
+      "id": "paired_control",
+      "rule": "主要比较必须包含当前主起点和同预算对照；结构改动增加参数匹配普通分支；阈值改变单列。",
+      "evidence": "阈值下调误改+53%；DSConv没有胜过参数匹配普通卷积。"
+    },
+    {
+      "id": "provenance_first",
+      "rule": "训练前核对原文件hash、原图坐标、上游缩放、颜色、数据/渲染版本、ignore语义、来源/内容分组。",
+      "evidence": "native512上游缩放发现过晚。"
+    },
+    {
+      "id": "label_scope",
+      "rule": "精确合成标签只代表新增注入；原图旧伤、渲染支撑内低可见像素、助手未知区不得当真人正常真值。教师输出只是参照。",
+      "evidence": "真实稀疏监督及胸前争议；合成底图非绝对无损。"
+    },
+    {
+      "id": "repair_gate",
+      "rule": "固定自动检测→预测掩膜→Telea半径3；同时报告注入precision/recall、未注入改动、破损区及整图修复误差、不修复对照。",
+      "evidence": "多绘制检出提升被区域外改动抵消；真值掩膜Telea也可能使细弱个例变差。"
+    },
+    {
+      "id": "split_honesty",
+      "rule": "571训练/12开发/54历史回归按来源隔离；54不选阈值、系数、轮数，不再称盲测。新独立集合须先核验访问及来源重叠。",
+      "evidence": "反复观察同54来源已影响研究方向。"
+    },
+    {
+      "id": "staged_budget",
+      "rule": "无训练诊断→一个训练顺序小试→满足预定开发门槛后才三训练顺序复核→历史回归。提前写灾难性伪影和资源停止条件。",
+      "evidence": "BrushNet不适配仍完成大矩阵；稀疏精修开发失败后继续确认。"
+    },
+    {
+      "id": "stop_family",
+      "rule": "沿用2026-09-17规则：同家族连续两轮无实质收益便停止扩展；重开需新机制证据或数据条件变化，不因微小正数自动续做。",
+      "evidence": "局部标签补丁、局部距离、clDice和DSConv已回答各自有限假设。"
+    },
+    {
+      "id": "feasible_thresholds",
+      "rule": "主要收益幅度须依据开发差异、目标余量及实际修复价值事先设定；检查数学可行性。多种子共享初始化的含义要明确。",
+      "evidence": "召回+5个百分点曾要求102.36%；±0.04个百分点不足当大进展。"
+    },
+    {
+      "id": "repro_resources",
+      "rule": "复用已核验相同对照；执行run清单决定总步数；记录实际跳过更新、初始化/顺序种子、非确定性。流式指标、固定例图、有限分数缓存及磁盘预算。新目录写入。",
+      "evidence": "继承协议出现9runs/20556过期字段；C盘缓存膨胀，历史去重文件只读。"
+    },
+    {
+      "id": "oracle_repair_is_not_error_bound",
+      "rule": "检测标签与修复决策分开：精确可见真值掩膜的固定Telea结果不是误差下界；不能因修复失败把可见划痕改标正常，也不能把完整渲染支持等同必须修复的选区。支持裁剪的诊断收益必须与实际训练收益区分，成对底图预测只是参照。",
+      "evidence": "artifacts/evaluations/segformer_faint_repair_attribution_20261025/decision.json"
+    },
+    {
+      "id": "paired_consistency_tradeoffs",
+      "rule": "支持外单向约束只限制输出像素的直接梯度，仍会经共享权重改变划痕检出和分数尺度。必须以同预算新对照、原规则选阈值及统一阈值同时核验，单看选区减少不成立。修复收益与召回退步并存时保留分支，不改门槛宣布全面通过。",
+      "evidence": "artifacts/evaluations/segformer_paired_outside_pilot_20261025/decision.json"
+    },
+    {
+      "id": "necessity_before_next_step",
+      "rule": "每个后续研究步骤（包括无训练诊断）开始前先判断必要性：明确它要解决的具体问题、已有证据支持到哪一步、问题的实际影响是否值得优先处理、拟议方法为何针对原因，以及结果将如何改变选择。先检查现有数据能否回答、是否已有更简单替代或合理停止选择。门槛未通过、局部有提升或能够继续做，都不是自动追加实验的理由。只有预期新增信息或收益值得时间、计算、存储和复杂度成本时才执行；向用户简短说明依据，不把必要性审查变成重复征求许可。",
+      "source": "用户2026-10-26要求：你要做下一步的时候都先考虑一下逻辑，是否有必要做这一步",
+      "required_reasoning": [
+        "问题与实际影响",
+        "现有证据及尚未证实的原因",
+        "更简单替代与不做的选择",
+        "不同结果会改变什么决定",
+        "预期信息或收益与成本是否相称"
+      ]
+    },
+    {
+      "id": "miss_geometry_before_more_loss",
+      "rule": "总体像素召回须分解为中心、主带外围及生成器特有旁带，并区分共有与新增漏检；先确认主要缺口及修复影响，再选新机制。教师不能补足自身共同漏检；固定Telea真值修复失败不得反向修改检测标签。",
+      "evidence": "artifacts/evaluations/segformer_r2_miss_geometry_20261026/decision.json"
+    },
+    {
+      "id": "fixed_main_shoulder_ablation_closed",
+      "rule": "固定主带的反事实必须在共同标签分母上比较；去除损坏也会直接降低输入误差，不能将整图MSE下降当作模型进步。本轮R2峰值12的净反号旁带去除未带来广泛恢复，停止该机制支线；不是证明旁带在所有条件无影响。",
+      "evidence": "artifacts/evaluations/segformer_r2_shoulder_ablation_20261026/decision.json"
+    },
+    {
+      "id": "joint_coverage_before_resampling",
+      "rule": "类别名有细弱不代表实际对比度/可见宽度/背景纹理联合分布足够；相对覆盖须来源归一化，报告绝对已有来源数，并对应共有漏检及修复残差。只审计近期四轮不能声称模型从未见过；合成探针频率不得直接当真实频率或目标训练配比。补弱覆盖优先有限调整长线预算，保护短/断/原细弱及正常控制，先核验变换后标签及实际分布再训练。",
+      "evidence": "artifacts/evaluations/segformer_training_coverage_audit_20261026/decision.json"
+    },
+    {
+      "id": "coverage_and_quotas_are_not_capability_guarantees",
+      "rule": "联合覆盖不足可以提出数据假设；即使变换精确保持标签且覆盖增加，仍不等于检测/修复提升。固定短/断/正常类别配额也不保证相关能力保持，必须观察共享权重的跨类型影响。低对比长线本轮只带来+1pp主带召回，却损伤R1粗痕修复及R2精度，禁止以“覆盖已补足”为理由继续加量或简单叠加配对损失。",
+      "evidence": "artifacts/evaluations/segformer_targeted_weak_longline_pilot_20261026/decision.json"
+    },
+    {
+      "id": "component_task_domain_alignment",
+      "rule": "组合检测与修复组件前明确数据损伤语义和尺度；线状探针收益不能直接外推到点状、块状纹理损坏。低掩码覆盖下的修复比较只证明该固定组合的适配性；同掩码区域外代价下降不等于目标损伤修得更好。",
+      "evidence": "artifacts/evaluations/segformer_a_pipeline_check_20261027/interpretation.json"
+    },
+    {
+      "id": "point_task_fit_transfer_retention_separate",
+      "rule": "点状小样本须分别报告训练拟合、按来源留出迁移和原线状能力保留。相同架构可获得明显点状收益，但不能把组件数量当成独立来源数，或用综合修复改善掩盖未注入区域误改。几何点状子集中的其它损伤必须忽略，不能误标正常。密集点簇占优时需单独限定孤立点结论。",
+      "evidence": "artifacts/evaluations/spot_detection_smallfit_20261027/interpretation.json"
+    },
+    {
+      "id": "frozen_expert_weights_do_not_preserve_combined_precision",
+      "rule": "保留原模型权重和原掩码只能保证已有检出不被删除，不能保证合并结果精确率或修复质量。类别分工必须评估新增候选的误改；几何紧凑不等于破损语义。规则只从训练来源选择并先锁定，禁止用合成真值代替实际类别选择器。",
+      "evidence": "artifacts/evaluations/damage_type_routing_20261027/interpretation.json"
+    },
+    {
+      "id": "mixed_damage_requires_traceable_layers_and_visible_overlap",
+      "rule": "训练行混合或总纹理掩码不等于同图多类监督。同底图固定图层比较无注入、线、点和混合；明确叠加顺序及类别可见贡献，允许交叠，隐藏/抵消/贡献不明处忽略。统计按来源汇总，重复条件不增加独立样本数；底图未注入区仅是正常代理。",
+      "evidence": "artifacts/datasets/mixed_damage_diagnostic_20261027/verification.json"
+    },
+    {
+      "id": "mixed_density_context_and_false_edit_tradeoffs",
+      "rule": "混合检测需分别看同位置未变像素的上下文效应、类别召回、总体精确率和修复误改。合法的另一类不应算成误检。损伤区改善不能掩盖未注入区代价，密集收益不能直接推广稀疏场景；报告全部来源以显示少数大退步。旧点状纹理成绩与新原生程序图不可直接比较。",
+      "evidence": "artifacts/evaluations/mixed_damage_fixed_experts_20261027/interpretation.json"
+    },
+    {
+      "id": "independent_source_and_generator_coverage_before_scaling",
+      "rule": "区别独立照片来源、原生裁块、增强变体及训练重复次数。小样本只支持拟合/机制诊断；数值标签核验不证明外观代表性。增加负样本前先查旧训练是否已有负样本。扩充须改善来源和损伤外观覆盖，记录照片与纹理暴露，不靠重复条件放大样本量。",
+      "evidence": "artifacts/reviews/mixed_data_scope_review_20261027/review.json"
+    },
+    {
+      "id": "native_pool_context_and_weak_reference_release",
+      "rule": "来源扩充须先核验原生像素和角色隔离；缩略图筛查不等于逐像素无损认证。疑似破损须结合整图上下文，爆炸泥土等正常场景不可误删；未标原生瑕疵使未注入区域只具弱参考置信度。保留来源级隔离和标记，不伪造真实像素标签。外观留出须说明共享生成代码及历史暴露。",
+      "evidence": "artifacts/datasets/native_point_mixed_v2_20261027/source_visual_review.json"
+    },
+    {
+      "id": "matched_source_coverage_and_soft_reference_limits",
+      "rule": "评估来源扩充时固定初始化、更新预算、损伤种子与监督；同预算下更多来源必然减少重复，不能用训练损失直接判断优劣。初始响应只作软保留约束，不可称正常真值，也不可由本轮单独推断该损失收益。无注入控制误选显著下降不保证混合场景正常区受保护；先定位误选距合成支持区的分布并检验修复影响，再决定局部约束，不自动加量长训。位置关联不当作因果证据，诊断真值不得参与实际推理选权重或掩码。",
+      "evidence": "artifacts/evaluations/native_point_coverage_pilot_20261027/decision.json"
+    },
+    {
+      "id": "false_edit_geometry_controlled_attribution",
+      "rule": "检测收益应独立保留；判断过大修复范围的代价时，固定真阳性和漏检，分别移除附近与远处误选并报告交互。诊断使用合成真值只能说明潜力，不能登记为检测改进或推理过滤。密集附近与稀疏远处代价不同，局部背景约束必须保留全局约束；后续用同预算继续训练对照排除额外训练收益，同时检查召回和修复，不因可实现潜力很大就长训或扫参。",
+      "evidence": "artifacts/evaluations/native_point_false_edit_attribution_20261027/decision.json"
+    },
+    {
+      "id": "review_failed_analogues_before_local_reweighting",
+      "rule": "重复局部背景或边界约束前核查boundary_guard、local_distance、paired_outside及teacher-target审计，明确数据与机制差异。附近像素少不代表监督被忽略，要检查现有直接梯度及分组归一化倍率；输出导数不能替代参数更新或可学习性证明。真值裁剪收益只说明错误代价，自动筛查未拒绝也不等于值得训练。没有具体新增机制信息时可以撤回上轮建议，保留既有检测收益，不靠更换系数重复试验。",
+      "evidence": "artifacts/evaluations/native_point_local_constraint_review_20261027/decision.json"
+    },
+    {
+      "id": "repair_outcome_primary_20261029",
+      "rule": "最终修复效果：残留破损、内容保真、正常区误改和伪影；检测精确率／召回用于解释，不作独立硬否决。 整图与破损区误差、分来源退步及视觉核验共同评价；不得只靠低整图MSE或高召回判断质量。旧冻结门槛不回改，改目标后的复评注明事后性质。",
+      "source": "用户2026-10-29：我觉得我们应该以修复效果为目标",
+      "evidence": "artifacts\\evaluations\\native_point_repair_objective_review_20261029\\decision.json"
+    }
+  ],
+  "stop_current_recipes": [
+    "旧U-Net阈值/单图拟合无限续调",
+    "少量真实残差模板参数扩展",
+    "无新标签条件下补核心/补边追分",
+    "当前局部距离0.1、clDice系数微调",
+    "当前轻量DSConv分支调参",
+    "未解释失效的LoRA扩容/长训、BrushNet及像素融合扩大",
+    "无具体机制的继续模型下载和架构筛选",
+    "本轮支持外成对约束lambda=1原配方扩种子/长训：先完成检出保留和底图响应诊断，再决定新方案",
+    "围绕R2净反号旁带主因假设继续调强度/加样本/训练：48对固定主带诊断未支持广泛恢复；除非出现独立新证据，不重复。",
+    "170条长线对比度压缩peak7/13配方扩量、长训、追加种子或直接混配配对约束：主目标不足且R1/R2修复保护失败，需独立新机制证据。"
+  ],
+  "retained_mainline": "segformer_original_pixel_crops_original512_20261024",
+  "retained_deferred_repair": [
+    "Telea residual A",
+    "DiffPIR aligned pilot"
+  ],
+  "current_constraint": "不新增真实标注，保持先检测再修复；训练须有独立冻结方案，不能由复盘自动启动。",
+  "entrypoint": "python -m scripts.diagnostics.experiment_preflight --plan <new-plan.json>",
+  "enforcement_scope": "本次新计划已使用；未来实验编排必须前置调用。历史训练脚本未逐一改造成无法绕过的启动器。",
+  "last_applied_experiment": "artifacts/evaluations/native_point_coverage_pilot_20261027/decision.json",
+  "last_applied_diagnostic": "artifacts/evaluations/native_point_local_constraint_review_20261027/decision.json",
+  "latest_user_direction_decision": {
+    "id": "weak_longline_direction_stopped_by_user_20261027",
+    "date": "2026-10-27",
+    "status": "stopped_by_user",
+    "user_instruction": "算了吧，这个方向不要再挖下去了",
+    "scope": "当前弱划痕覆盖增强方向及其拟议的机制复盘、损失组合和追加训练。",
+    "decision": "停止该方向，不再执行上一轮提出的后续分析或训练；保留已有结果和权重，不自动启动替代方向。",
+    "checkpoints_and_results_retained": true,
+    "product_default_changed": false,
+    "resume_requires_explicit_user_instruction": true
+  }
+}

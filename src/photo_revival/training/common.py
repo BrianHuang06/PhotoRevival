@@ -95,7 +95,8 @@ def min_snr_weight(noise_scheduler, timesteps: torch.Tensor, gamma: float) -> to
         return torch.ones_like(timesteps, dtype=torch.float32)
     alpha = noise_scheduler.alphas_cumprod.to(timesteps.device)[timesteps].float()
     snr = alpha / (1 - alpha).clamp_min(1e-8)
-    return torch.minimum(snr, torch.full_like(snr, gamma)) / snr.clamp_min(1e-8)
+    denominator = snr + 1 if noise_scheduler.config.prediction_type == "v_prediction" else snr
+    return torch.minimum(snr, torch.full_like(snr, gamma)) / denominator.clamp_min(1e-8)
 
 
 def ssim_loss(prediction: torch.Tensor, target: torch.Tensor, window_size: int = 7) -> torch.Tensor:

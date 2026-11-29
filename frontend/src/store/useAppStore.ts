@@ -1,10 +1,11 @@
 import { create } from "zustand";
 
 export type RestoreMode = "quick" | "fine" | "enhance_only";
-export type TaskStatus = "idle" | "uploading" | "detecting" | "processing" | "completed" | "error";
+export type TaskStatus = "idle" | "uploading" | "pending" | "detecting" | "processing" | "completed" | "error";
 
 export interface RestoreParams {
   mode: RestoreMode;
+  mildEnhancement: boolean;
   strength: number;
   guidanceScale: number;
   steps: number;
@@ -38,6 +39,7 @@ interface AppState {
   setActiveTab: (tab: "workshop" | "history") => void;
   setParams: (params: Partial<RestoreParams>) => void;
   setCurrentTask: (task: TaskInfo | null) => void;
+  setHistory: (tasks: TaskInfo[]) => void;
   updateTaskStatus: (status: TaskStatus, progress?: number) => void;
   setRestoredResult: (restoredUrl: string, maskUrl?: string, stage1Url?: string) => void;
   addToHistory: (task: TaskInfo) => void;
@@ -48,11 +50,12 @@ interface AppState {
 
 const defaultParams: RestoreParams = {
   mode: "quick",
+  mildEnhancement: true,
   strength: 0.35,
   guidanceScale: 7.5,
   steps: 25,
   seed: 42,
-  blendFactor: 0.8,
+  blendFactor: 1.0,
 };
 
 export const useAppStore = create<AppState>((set) => ({
@@ -69,6 +72,8 @@ export const useAppStore = create<AppState>((set) => ({
     })),
 
   setCurrentTask: (task) => set({ currentTask: task }),
+
+  setHistory: (tasks) => set({ history: tasks }),
 
   updateTaskStatus: (status, progress) =>
     set((state) => {

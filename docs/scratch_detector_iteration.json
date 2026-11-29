@@ -1,0 +1,2538 @@
+{
+  "schema": "scratch_detector_iteration_v1",
+  "updated": "2026-10-29",
+  "policy": {
+    "user_instruction": "只要有提升你就可以保留然后考虑进一步的改善",
+    "retain_demonstrated_partial_improvements": true,
+    "record_improvements_and_regressions_together": true,
+    "keep_previous_checkpoints_and_comparisons": false,
+    "pipeline": "image -> automatic scratch detector -> predicted mask -> repair",
+    "latest_user_constraint": "2026-10-29：不要助手自己标注，让检测器自己来；实际效果以自动检测→预测掩码→修复为准。",
+    "new_real_annotation_work_deferred": true,
+    "retention_does_not_imply_continuation_or_promotion": true,
+    "experiment_review_rules": "docs/experiment_retrospective_20261025.json",
+    "new_plan_preflight": "scripts/diagnostics/experiment_preflight.py",
+    "latest_process_instruction": "用户2026-10-26要求：你要做下一步的时候都先考虑一下逻辑，是否有必要做这一步",
+    "necessity_review_before_each_research_step": true,
+    "primary_objective": "最终修复效果：残留破损、内容保真、正常区误改和伪影；检测精确率／召回用于解释，不作独立硬否决。",
+    "latest_objective_instruction": "用户2026-10-29：我觉得我们应该以修复效果为目标",
+    "retention_override": "2026-11-03 retain current workflow only; historical checkpoints intentionally pruned; text records kept."
+  },
+  "current_iteration_candidate": {
+    "id": "normal_texture_hard_20261102",
+    "status": "sole_retained_detector",
+    "checkpoint": "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\normal_texture_pilot_20261102\\hard\\endpoint.pt",
+    "checkpoint_sha256": "df7d8c152969399ebdfd5b23843ddbedd0ad02412f50d603a1fe9ef03cf8ec84",
+    "detector_config": "artifacts/evaluations/normal_texture_pilot_20261102/hard/detector.json",
+    "reported_threshold": 0.1,
+    "use_as_next_training_start": true,
+    "reason": "2026-11-03 user requested retaining current scheme only; webpage now uses this detector. See docs/current_retained_scheme.json."
+  },
+  "deferred_real_annotation_iteration": {
+    "initialization": "artifacts/evaluations/segformer_real_supervision_20261024/matched_original_loss/mixed_real/endpoint.pt",
+    "frozen_reference": "artifacts/evaluations/segformer_real_supervision_20261024/matched_original_loss/mixed_real/endpoint.pt",
+    "additional_references": [
+      "segformer_structure_negatives_structure_20261024",
+      "segformer_paired_dark_structure_calibrated060_20261024",
+      "segformer_boundary_guard_fixed002_20261025",
+      "segformer_boundary_guard_calibrated042_20261025"
+    ],
+    "priority": [
+      "先建立少量训练裁块的完整划痕宽度和紧邻正常背景标注，未知仍忽略。当前860像素只验证局部背景约束，不能代替完整边界监督。",
+      "从原高检出版开始做固定预算微调，保护已有核心检出；继续比较相同阈值和预先冻结的调参工作点，并检查真实Telea误改。",
+      "从未参与训练的额外来源预留复核材料；历史6确认来源只作重复回归检查，不作为新的盲测。"
+    ],
+    "source_separation": "既有调参、确认和真实7图继续只评估，不加入训练后冒充留出；新来源用于进一步独立确认。",
+    "training_started": false
+  },
+  "next_iteration": {
+    "status": "simple_local_background_amplification_not_started_after_history_review",
+    "evidence": "artifacts/evaluations/native_point_local_constraint_review_20261027/decision.json",
+    "no_automatic_training": true,
+    "reason": "Near support is already supervised and carries substantial output-gradient mass; oracle removal isolates costly errors but does not establish a deficit of local loss weight. Past related trials showed near-zero gains or recall tradeoffs. Current evidence does not justify another simple amplification trial.",
+    "reopen_condition": "New concrete evidence for a distinct trainable failure mechanism or changed data conditions, and why its controlled test adds information beyond these studies. A smaller local coefficient or the existing oracle gain alone is insufficient.",
+    "retain570_data_and_weights": true,
+    "main_candidate_preserved": true,
+    "product_default_changed": false,
+    "stopped_weak_longline_direction_remains_stopped": true,
+    "rejected_pending_plan": {
+      "status": "local_constraint_supported_prepare_one_matched_training_comparison",
+      "evidence": "artifacts/evaluations/native_point_false_edit_attribution_20261027/decision.json",
+      "no_automatic_training": true,
+      "reason": "Removal-only diagnosis improves matched full/point MSE at unchanged true-positive selections. Local constraints are worth testing; sparse far-region costs require retaining global background preservation.",
+      "next_question": "Can a training-only local soft-background term realize repair improvements while retaining570source point recall and control-background gains?",
+      "design": "Exactly two matched short continuations from the retained570source endpoint: original global soft-reference loss versus the same loss plus a local soft-reference term outside known injected support. Preserve positives, global background term, native uncertainty and teacher-not-truth semantics. Freeze budget, seed, loss coefficient and joint recall/repair guards before execution; no sweep.",
+      "required_slices": [
+        "matched and heldout point recall/repair",
+        "sparse and dense full repair",
+        "near and far background false edits",
+        "no-injection controls",
+        "legacy line regression"
+      ],
+      "training_support_only": true,
+      "no_validation_truth_in_inference": true,
+      "retain570_data_and_weights": true,
+      "main_candidate_preserved": true,
+      "product_default_changed": false,
+      "stopped_weak_longline_direction_remains_stopped": true
+    },
+    "latest_workpoint_check": "artifacts\\evaluations\\native_point_workpoints_20261029\\interpretation.json",
+    "repair_objective_priority": {
+      "candidates": [
+        "expanded@0.8",
+        "expanded@0.95"
+      ],
+      "status": "pending_visual_quality_review",
+      "evidence": "artifacts\\evaluations\\native_point_repair_objective_review_20261029\\decision.json",
+      "product_default_changed": false
+    }
+  },
+  "retained_additional_candidates": [
+    {
+      "id": "segformer_structure_negatives_continued_20261024",
+      "status": "retained_partial_improvement",
+      "use_as_next_main_training_start": false,
+      "arm": "continued",
+      "checkpoint": "artifacts/evaluations/segformer_structure_negatives_20261024/continued/endpoint.pt",
+      "checkpoint_sha256": "4a0c72cfa660589969c37889668c424195d8488fca74c2655a24f2a64a6785de",
+      "detector_config": "artifacts/evaluations/segformer_structure_negatives_20261024/continued_research_detector.json",
+      "detector_config_sha256": "2981818bc2e45ea288172960bcb105bbe32deb919e80c6d8d7bcccd7a8626dc9",
+      "report": "artifacts/evaluations/segformer_structure_negatives_20261024/index.html",
+      "results": "artifacts/evaluations/segformer_structure_negatives_20261024/confirmation.json",
+      "verification": "artifacts/evaluations/segformer_structure_negatives_20261024/verification.json",
+      "reported_threshold": 0.02,
+      "real_positive_source_count": 3,
+      "real_marked_core_source_macro_recall": 0.7678318007729773,
+      "worst_marked_normal_fpr": 0.14398064125831822,
+      "synthetic_short_source_macro_recall": 0.898134082818055,
+      "synthetic_normal_Telea_mse": 0.9353236915825833,
+      "reason": "保留同预算继续训练对照及合成能力改善；真实核心检出与最差正常误选均退步。"
+    },
+    {
+      "id": "segformer_structure_negatives_structure_20261024",
+      "status": "retained_partial_improvement",
+      "use_as_next_main_training_start": false,
+      "arm": "structure",
+      "checkpoint": "artifacts/evaluations/segformer_structure_negatives_20261024/structure/endpoint.pt",
+      "checkpoint_sha256": "56889736dbf6cdf30eb2ad25617de2c43bcf878b9c87497e669a7c8fbcc3caf9",
+      "detector_config": "artifacts/evaluations/segformer_structure_negatives_20261024/structure_research_detector.json",
+      "detector_config_sha256": "a0cb6c79949ba5a68fae2019f53e27b7613b2964af6742f7546833b3631cbf5b",
+      "report": "artifacts/evaluations/segformer_structure_negatives_20261024/index.html",
+      "results": "artifacts/evaluations/segformer_structure_negatives_20261024/confirmation.json",
+      "verification": "artifacts/evaluations/segformer_structure_negatives_20261024/verification.json",
+      "reported_threshold": 0.02,
+      "real_positive_source_count": 3,
+      "real_marked_core_source_macro_recall": 0.5951910022498258,
+      "worst_marked_normal_fpr": 0.027828191167574106,
+      "synthetic_short_source_macro_recall": 0.8976314645620499,
+      "synthetic_normal_Telea_mse": 0.9304538310266149,
+      "reason": "保留误选减少和合成修复改善；真实暗划痕漏检增加，尚未保住高检出版本的真实核心召回。"
+    },
+    {
+      "id": "segformer_paired_dark_continued_fixed002_20261024",
+      "status": "retained_matched_control",
+      "use_as_next_main_training_start": false,
+      "arm": "continued",
+      "checkpoint": "artifacts/evaluations/segformer_paired_dark_20261024/continued/endpoint.pt",
+      "checkpoint_sha256": "02387b60288ffa5d62875dc00243f806a61feac4f33c6b63bbf4e004f6636a2e",
+      "detector_config": "artifacts/evaluations/segformer_paired_dark_20261024/continued_research_detector.json",
+      "detector_config_sha256": "3f67b4064b8e256ee1b8b0a9261942d279b89453945b640ea2bcf901f80581b3",
+      "report": "artifacts/evaluations/segformer_paired_dark_20261024/index.html",
+      "results": "artifacts/evaluations/segformer_paired_dark_20261024/confirmation.json",
+      "verification": "artifacts/evaluations/segformer_paired_dark_20261024/verification.json",
+      "reported_threshold": 0.02,
+      "real_positive_source_count": 3,
+      "real_marked_core_source_macro_recall": 0.5951910022498258,
+      "worst_marked_normal_fpr": 0.03206291591046582,
+      "max_crop_coverage": 0.08506393432617188,
+      "synthetic_short_source_macro_recall": 0.8976115398089854,
+      "synthetic_normal_Telea_mse": 0.9298336605994725,
+      "reason": "保留成对暗痕监督的局部检出回升或已标正常误选下降；重度人像仍有区域扩张、正常轮廓误选和Telea误改，原高检出主起点继续保留。"
+    },
+    {
+      "id": "segformer_paired_dark_structure_fixed002_20261024",
+      "status": "retained_partial_improvement_needs_boundary_control",
+      "use_as_next_main_training_start": false,
+      "arm": "structure",
+      "checkpoint": "artifacts/evaluations/segformer_paired_dark_20261024/structure/endpoint.pt",
+      "checkpoint_sha256": "7d9cc665e19ad723b39c92766729baab1fd9848a028b0924c9b75a2f4921b5a3",
+      "detector_config": "artifacts/evaluations/segformer_paired_dark_20261024/structure_research_detector.json",
+      "detector_config_sha256": "3d632745f464128e5f898991b10e56a8657fdd1af2dc0d7f3e38ff6cab3649fd",
+      "report": "artifacts/evaluations/segformer_paired_dark_20261024/index.html",
+      "results": "artifacts/evaluations/segformer_paired_dark_20261024/confirmation.json",
+      "verification": "artifacts/evaluations/segformer_paired_dark_20261024/verification.json",
+      "reported_threshold": 0.02,
+      "real_positive_source_count": 3,
+      "real_marked_core_source_macro_recall": 0.7293654093654093,
+      "worst_marked_normal_fpr": 0.03750756200846945,
+      "max_crop_coverage": 0.255126953125,
+      "synthetic_short_source_macro_recall": 0.8989395724404693,
+      "synthetic_normal_Telea_mse": 0.9793876837463569,
+      "reason": "保留成对暗痕监督的局部检出回升或已标正常误选下降；重度人像仍有区域扩张、正常轮廓误选和Telea误改，原高检出主起点继续保留。"
+    },
+    {
+      "id": "segformer_paired_dark_structure_calibrated060_20261024",
+      "status": "retained_partial_improvement_needs_boundary_control",
+      "use_as_next_main_training_start": false,
+      "arm": "structure",
+      "checkpoint": "artifacts/evaluations/segformer_paired_dark_20261024/structure/endpoint.pt",
+      "checkpoint_sha256": "7d9cc665e19ad723b39c92766729baab1fd9848a028b0924c9b75a2f4921b5a3",
+      "detector_config": "artifacts/evaluations/segformer_paired_dark_20261024/calibrated_pipeline/structure_research_detector.json",
+      "detector_config_sha256": "18c2c303eefe3a5ee5e33d8b64285ae85557bc1e32e799fadb23ed63184a7ec0",
+      "report": "artifacts/evaluations/segformer_paired_dark_20261024/index.html",
+      "results": "artifacts/evaluations/segformer_paired_dark_20261024/calibrated_pipeline/results.json",
+      "verification": "artifacts/evaluations/segformer_paired_dark_20261024/verification.json",
+      "reported_threshold": 0.6,
+      "real_positive_source_count": 3,
+      "real_marked_core_source_macro_recall": 0.6118826518826519,
+      "worst_marked_normal_fpr": 0.018148820326678767,
+      "max_crop_coverage": 0.12137222290039062,
+      "synthetic_short_source_macro_recall": 0.8411252702478981,
+      "synthetic_normal_Telea_mse": 0.3306150335488281,
+      "reason": "保留成对暗痕监督的局部检出回升或已标正常误选下降；重度人像仍有区域扩张、正常轮廓误选和Telea误改，原高检出主起点继续保留。"
+    },
+    {
+      "id": "segformer_boundary_guard_fixed002_20261025",
+      "status": "retained_local_control_tradeoff_not_main",
+      "use_as_next_main_training_start": false,
+      "arm": "structure",
+      "checkpoint": "artifacts/evaluations/segformer_boundary_guard_20261025/structure/endpoint.pt",
+      "checkpoint_sha256": "d2917e0aefbbc5914ccc1495dfd308e625bc3910e430a2fc3da42f940c87fe17",
+      "detector_config": "artifacts/evaluations/segformer_boundary_guard_20261025/structure_research_detector.json",
+      "detector_config_sha256": "93719f09a6b526d23aff1367a96bdc9c81a146a02c83edcaf6d6ad2d974cc157",
+      "report": "artifacts/evaluations/segformer_boundary_guard_20261025/index.html",
+      "results": "artifacts/evaluations/segformer_boundary_guard_20261025/confirmation.json",
+      "verification": "artifacts/evaluations/segformer_boundary_guard_20261025/verification.json",
+      "reported_threshold": 0.02,
+      "real_positive_source_count": 3,
+      "real_marked_core_source_macro_recall": 0.67058334352452,
+      "worst_marked_normal_fpr": 0.04053236539624924,
+      "max_crop_coverage": 0.17792892456054688,
+      "synthetic_short_source_macro_recall": 0.8986817416961729,
+      "synthetic_normal_Telea_mse": 0.9806708029341501,
+      "reason": "保留局部背景拟合及R12选区缩小的对照。统一阈值核心检出下降，最差已标正常误选上升；调参点仅短碎召回局部提高且正常修复误差变高，人像误改未解决，主起点不替换。"
+    },
+    {
+      "id": "segformer_boundary_guard_calibrated042_20261025",
+      "status": "retained_local_control_tradeoff_not_main",
+      "use_as_next_main_training_start": false,
+      "arm": "structure",
+      "checkpoint": "artifacts/evaluations/segformer_boundary_guard_20261025/structure/endpoint.pt",
+      "checkpoint_sha256": "d2917e0aefbbc5914ccc1495dfd308e625bc3910e430a2fc3da42f940c87fe17",
+      "detector_config": "artifacts/evaluations/segformer_boundary_guard_20261025/calibrated_pipeline/structure_research_detector.json",
+      "detector_config_sha256": "f9ea6975a47cef15ff9cb2d4ad5a4409284f39147a4c20233f9ec2afcbb3ef6f",
+      "report": "artifacts/evaluations/segformer_boundary_guard_20261025/index.html",
+      "results": "artifacts/evaluations/segformer_boundary_guard_20261025/calibrated_pipeline/results.json",
+      "verification": "artifacts/evaluations/segformer_boundary_guard_20261025/verification.json",
+      "reported_threshold": 0.42,
+      "real_positive_source_count": 3,
+      "real_marked_core_source_macro_recall": 0.6071767695297107,
+      "worst_marked_normal_fpr": 0.019358741681790685,
+      "max_crop_coverage": 0.09139633178710938,
+      "synthetic_short_source_macro_recall": 0.8514649342799099,
+      "synthetic_normal_Telea_mse": 0.38262301046163644,
+      "reason": "保留局部背景拟合及R12选区缩小的对照。统一阈值核心检出下降，最差已标正常误选上升；调参点仅短碎召回局部提高且正常修复误差变高，人像误改未解决，主起点不替换。"
+    },
+    {
+      "id": "segformer_synthetic_faint_sampling_continued_20261025",
+      "status": "retained_partial_improvement",
+      "use_as_next_main_training_start": false,
+      "checkpoint": "artifacts/evaluations/segformer_synthetic_faint_sampling_20261025/continued/endpoint.pt",
+      "checkpoint_sha256": "857a0d112a7e4b03e9d349bf4d7b39d55c34203fe25bceae11bb7076c6c0ef00",
+      "detector_config": "artifacts/evaluations/segformer_synthetic_faint_sampling_20261025/continued_research_detector.json",
+      "detector_config_sha256": "616d61b2d922e9fc671c8c94e89253d9bf560d480bab6f22246199fcfb37085d",
+      "report": "artifacts/evaluations/segformer_synthetic_faint_sampling_20261025/index.html",
+      "reported_threshold": 0.53,
+      "faint_source_macro_recall": 0.6476138584525062,
+      "fragment_source_macro_recall": 0.8407024232432024,
+      "fragment_precision": 0.8744715523223628,
+      "Telea": {
+        "input_mse": 36.86605227042618,
+        "whole_mse": 1.1744894098352503,
+        "normal_mse": 0.2796296073900228,
+        "scratch_mse": 82.96081997527999
+      },
+      "supplementary_probe_recall": 0.5919972970843108,
+      "reason": "保留原有合成分布上的改善；C细弱检出高于B但普通短线退步，两组在补充绘制样式上均未形成完整收益。"
+    },
+    {
+      "id": "segformer_synthetic_faint_sampling_faint_sampling_20261025",
+      "status": "retained_partial_improvement",
+      "use_as_next_main_training_start": false,
+      "checkpoint": "artifacts/evaluations/segformer_synthetic_faint_sampling_20261025/faint_sampling/endpoint.pt",
+      "checkpoint_sha256": "9cd1b64d8e854c5a9a2f4ef90b8f3a82a78faeca80df678164c2867c00e0879a",
+      "detector_config": "artifacts/evaluations/segformer_synthetic_faint_sampling_20261025/faint_sampling_research_detector.json",
+      "detector_config_sha256": "f0a6491310c56acff976d4190e3f34d3df5542b3c1e035cbe3b5507cb4e8e9d9",
+      "report": "artifacts/evaluations/segformer_synthetic_faint_sampling_20261025/index.html",
+      "reported_threshold": 0.52,
+      "faint_source_macro_recall": 0.6597390349209818,
+      "fragment_source_macro_recall": 0.8386078573117283,
+      "fragment_precision": 0.8734667678670153,
+      "Telea": {
+        "input_mse": 36.86605227042618,
+        "whole_mse": 1.1732235916357472,
+        "normal_mse": 0.2800219728129538,
+        "scratch_mse": 82.8112440432809
+      },
+      "supplementary_probe_recall": 0.5989592161333307,
+      "reason": "保留原有合成分布上的改善；C细弱检出高于B但普通短线退步，两组在补充绘制样式上均未形成完整收益。"
+    },
+    {
+      "id": "segformer_geometry_matched_rendering_20261025",
+      "status": "retained_cross_renderer_gain_with_partial_old_task_recovery",
+      "use_as_next_main_training_start": false,
+      "checkpoints": [
+        "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_geometry_matched_rendering_20261025\\matched_s1\\endpoint.pt",
+        "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_geometry_matched_rendering_20261025\\matched_s2\\endpoint.pt",
+        "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_geometry_matched_rendering_20261025\\matched_s3\\endpoint.pt"
+      ],
+      "report": "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_geometry_matched_rendering_20261025\\index.html",
+      "results": "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_geometry_matched_rendering_20261025\\analysis.json",
+      "verification": "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_geometry_matched_rendering_20261025\\verification.json",
+      "thresholds": {
+        "matched_s1": 0.77,
+        "matched_s2": 0.65,
+        "matched_s3": 0.71
+      },
+      "reason": "匹配标签几何和局部强度后，A保住了大部分跨绘制召回收益，并恢复了部分旧细弱划痕召回；但修复误改仍未控制住，不能替换保留基线。",
+      "new_real_annotations": 0
+    },
+    {
+      "id": "segformer_cldice_comparison_20261025",
+      "status": "retained_small_repair_error_gain_primary_recall_target_not_met",
+      "use_as_next_main_training_start": false,
+      "checkpoints": [
+        "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_cldice_comparison_20261025\\cldice_s1\\endpoint.pt",
+        "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_cldice_comparison_20261025\\cldice_s2\\endpoint.pt",
+        "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_cldice_comparison_20261025\\cldice_s3\\endpoint.pt"
+      ],
+      "report": "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_cldice_comparison_20261025\\index.html",
+      "results": "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_cldice_comparison_20261025\\analysis.json",
+      "verification": "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_cldice_comparison_20261025\\verification.json",
+      "thresholds": {
+        "cldice_s1": 0.5,
+        "cldice_s2": 0.38,
+        "cldice_s3": 0.5
+      },
+      "reason": "clDice 没有提高目标中的细弱划痕召回，但四类测试的平均 Telea 误差小幅下降。保留为修复误差略低的研究候选，不作为主要召回升级。",
+      "new_real_annotations": 0
+    },
+    {
+      "id": "segformer_snake_detail_20261025",
+      "status": "retained_tiny_local_gains_no_structural_upgrade",
+      "use_as_next_main_training_start": false,
+      "checkpoints": [
+        "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_snake_detail_20261025\\conv_s1\\endpoint.pt",
+        "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_snake_detail_20261025\\snake_s1\\endpoint.pt",
+        "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_snake_detail_20261025\\snake_s2\\endpoint.pt",
+        "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_snake_detail_20261025\\conv_s2\\endpoint.pt",
+        "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_snake_detail_20261025\\conv_s3\\endpoint.pt",
+        "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_snake_detail_20261025\\snake_s3\\endpoint.pt"
+      ],
+      "report": "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_snake_detail_20261025\\index.html",
+      "results": "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_snake_detail_20261025\\analysis.json",
+      "thresholds": {
+        "conv_s1": 0.53,
+        "snake_s1": 0.53,
+        "snake_s2": 0.41,
+        "conv_s2": 0.41,
+        "conv_s3": 0.52,
+        "snake_s3": 0.52
+      },
+      "reason": "在本轮固定短期续训预算下，DSConv 细节分支没有带来超过普通卷积分支的明确收益。保留小幅改善及完整对照，不替换当前主模型，也不据此否定完整 DSCNet 或其他训练预算下的表现。",
+      "new_real_annotations": 0
+    },
+    {
+      "id": "segformer_paired_outside_pilot_20261025_paired",
+      "status": "retained_partial_repair_gain_single_order",
+      "use_as_next_main_training_start": false,
+      "checkpoint": "artifacts/evaluations/segformer_paired_outside_pilot_20261025/paired/endpoint.pt",
+      "checkpoint_sha256": "91939de42ca07ef51f1dcc07986f855cc28cf29ff0c60f0dbc186f352ee904e2",
+      "detector_config": "artifacts/evaluations/segformer_paired_outside_pilot_20261025/paired_research_detector.json",
+      "detector_config_sha256": "2337639afb70d3e64da681d67584dc4028e756bddfd6af5bf7b1887b3b2ffcde",
+      "reported_threshold": 0.24,
+      "report": "artifacts/evaluations/segformer_paired_outside_pilot_20261025/completion.html",
+      "results": "artifacts/evaluations/segformer_paired_outside_pilot_20261025/analysis.json",
+      "verification": "artifacts/evaluations/segformer_paired_outside_pilot_20261025/verification.json",
+      "reason": "保留候选的细弱修复与R1整体收益；R2召回及底图改动保护失败，停止原配方扩种子，不替换主线。",
+      "primary_improvement_percent": 10.493358403161093
+    },
+    {
+      "id": "spot_detection_smallfit_20261027_spot",
+      "status": "retained_partial_point_detection_and_repair_gain",
+      "checkpoint": "artifacts/evaluations/spot_detection_smallfit_20261027/spot/endpoint.pt",
+      "checkpoint_sha256": "c0a4572de36f0a2ad0aa35b0e472b09ae2c8f7af9caa4f157420f2e4408cfc52",
+      "detector_config": "artifacts/evaluations/spot_detection_smallfit_20261027/spot_research_detector.json",
+      "detector_config_sha256": "3afba1bf663613170a0c06bf9a5c8736a489ca5e164875697b334557338bbc92",
+      "matched_control_checkpoint": "artifacts/evaluations/spot_detection_smallfit_20261027/control/endpoint.pt",
+      "reported_threshold": 0.39,
+      "report": "artifacts/evaluations/spot_detection_smallfit_20261027/index.html",
+      "results": "artifacts/evaluations/spot_detection_smallfit_20261027/analysis.json",
+      "verification": "artifacts/evaluations/spot_detection_smallfit_20261027/verification.json",
+      "use_as_next_main_training_start": false,
+      "reason": "留出点状召回+43.75pp、Telea点状MSE下降46.87%；误改、完整拟合及线状保留失败。保留收益，不替换原模型、不自动扩训。"
+    }
+  ],
+  "last_completed_iteration": {
+    "id": "segformer_paired_outside_pilot_20261025",
+    "status": "completed_verified_partial_gain",
+    "completed_date": "2026-10-26",
+    "report": "artifacts/evaluations/segformer_paired_outside_pilot_20261025/completion.html",
+    "analysis": "artifacts/evaluations/segformer_paired_outside_pilot_20261025/analysis.json",
+    "decision_record": "artifacts/evaluations/segformer_paired_outside_pilot_20261025/decision.json",
+    "verification": "artifacts/evaluations/segformer_paired_outside_pilot_20261025/verification.json",
+    "training_updates": 4568,
+    "updates_per_arm": 2284,
+    "training_orders": 1,
+    "evaluation_cases": 444,
+    "new_real_annotations": 0,
+    "primary_improvement_percent": 10.493358403161093,
+    "primary_improving_sources": 11,
+    "passes_all_frozen_gates": false,
+    "failed_guards": [
+      {
+        "name": "injection_recall",
+        "scope": "r2_withheld",
+        "control": 0.2658961816172284,
+        "paired": 0.256592883382172,
+        "regression": 0.009303298235056379,
+        "max_regression": 0.005,
+        "passed": false
+      },
+      {
+        "name": "control_change_mse",
+        "scope": "r0_controls",
+        "control": 0.0015285280015733505,
+        "paired": 0.004672580295138889,
+        "regression": 0.0031440522935655387,
+        "max_regression": 0.0001,
+        "passed": false
+      }
+    ],
+    "historical54_evaluated": false,
+    "previous_main_candidate_preserved": true,
+    "product_default_changed": false,
+    "decision": "保留候选的细弱修复与R1整体收益；R2召回及底图改动保护失败，停止原配方扩种子，不替换主线。"
+  },
+  "retained_datasets": [
+    {
+      "id": "paired_dark_core_20261024",
+      "manifest": "artifacts/evaluations/segformer_paired_dark_20261024/dataset.json",
+      "manifest_sha256": "fd383631670685aa75dff67d6d588de24ba04993c295944497619bcb372eb475",
+      "new_dark_core_pixels": 805,
+      "sources": [
+        "R04",
+        "R13"
+      ],
+      "independent_ground_truth": false,
+      "semantics": "Sparse selected dark scratch cores; unknown ignored, not complete boundaries."
+    },
+    {
+      "id": "boundary_guard_20261025",
+      "manifest": "artifacts/evaluations/segformer_boundary_guard_20261025/dataset.json",
+      "manifest_sha256": "a6fab4af89a84b16f6d20aef7a11c2d6b817df16cafc192718eec1c90f9e0d4c",
+      "new_normal_guard_pixels": 860,
+      "sources": [
+        "R04"
+      ],
+      "independent_ground_truth": false,
+      "semantics": "Sparse image-reviewed normal background patches >=6px from old cores; original1080core labels unchanged, not complete scratch width boundaries. R13 new negatives withheld."
+    },
+    {
+      "id": "mixed_damage_diagnostic_20261027",
+      "status": "completed_verified_dataset_only",
+      "completed_date": "2026-10-27",
+      "report": "artifacts/datasets/mixed_damage_diagnostic_20261027/index.html",
+      "dataset_card": "artifacts/datasets/mixed_damage_diagnostic_20261027/DATASET_CARD.md",
+      "manifest": "artifacts/datasets/mixed_damage_diagnostic_20261027/manifest.json",
+      "manifest_sha256": "85dcfe63cde65640d5b978cbb5f58479f194e51a04acbee5c9c47764a76bef2c",
+      "verification": "artifacts/datasets/mixed_damage_diagnostic_20261027/verification.json",
+      "decision_record": "artifacts/datasets/mixed_damage_diagnostic_20261027/decision.json",
+      "training_sources": 8,
+      "development_sources": 12,
+      "paired_groups": 80,
+      "logical_conditions": 400,
+      "unique_rgb_inputs": 240,
+      "distinct_background_photos": 20,
+      "train_conditions": 160,
+      "development_conditions": 240,
+      "native_size": [
+        512,
+        512
+      ],
+      "new_real_annotations": 0,
+      "training_updates": 0,
+      "model_inference_calls": 0,
+      "downloads": 0,
+      "historical54_evaluated": false,
+      "product_default_changed": false,
+      "synthetic_ground_truth_only": true,
+      "new_blind_test": false,
+      "class_labels": "Nonexclusive counterfactual visible contributions; per-class hidden/ambiguous regions ignored.",
+      "loader": "scripts.data.build_mixed_damage_diagnostic.load_case",
+      "automatic_followup": false,
+      "decision": "保留可复现混合诊断数据。数据正确性已通过，尚无检测或修复性能结论；本轮到数据准备结束。",
+      "future_plan_requirements": [
+        "先说明混合评估如何改变决策，再冻结对照、阈值、来源与预算；不由数据准备自动启动训练。",
+        "分别报告无新增损伤、线状、点状、混合，以及分离/交叠、稀疏/密集；以来源汇总，重复条件不作独立样本。",
+        "输入只给检测器；真值仅作训练或计分，不允许据真值为测试图片选择权重。最终仍由预测掩码进入固定修复。",
+        "混合收益需同时查看两类召回、精确率和未注入区误改，不能用综合均值掩盖某一类退步。"
+      ]
+    },
+    {
+      "id": "native_point_mixed_v2_20261027",
+      "status": "completed_verified_dataset_only",
+      "completed_date": "2026-10-27",
+      "report": "artifacts/datasets/native_point_mixed_v2_20261027/index.html",
+      "dataset_card": "artifacts/datasets/native_point_mixed_v2_20261027/DATASET_CARD.md",
+      "groups": "artifacts/datasets/native_point_mixed_v2_20261027/groups.json",
+      "groups_sha256": "37c2ac30d98566af9cf8ad399669f9a5da49001b866d7e45f533aeaea401d54e",
+      "train_manifest": "artifacts/datasets/native_point_mixed_v2_20261027/train_manifest.json",
+      "development_manifest": "artifacts/datasets/native_point_mixed_v2_20261027/development_manifest.json",
+      "protocol": "artifacts/datasets/native_point_mixed_v2_20261027/protocol.json",
+      "verification": "artifacts/datasets/native_point_mixed_v2_20261027/verification.json",
+      "decision_record": "artifacts/datasets/native_point_mixed_v2_20261027/decision.json",
+      "training_sources": 570,
+      "development_sources": 12,
+      "native_crops": 582,
+      "logical_conditions": 23520,
+      "train_conditions": 22800,
+      "development_conditions": 720,
+      "unique_rgb_inputs_by_role": {
+        "train": 12540,
+        "development": 384
+      },
+      "training_families": [
+        "ragged_chip",
+        "granular_flake"
+      ],
+      "heldout_family": "soft_pit",
+      "quarantined_sources": [
+        "smithsonian_ld1-1722680953733-1722680966537-0"
+      ],
+      "alternate_candidates_not_released": 571,
+      "all_backgrounds_weak_reference": true,
+      "new_real_pixel_annotations": 0,
+      "training_updates": 0,
+      "model_inference_calls": 0,
+      "downloads": 0,
+      "historical54_pixels_read": false,
+      "product_default_changed": false,
+      "new_blind_test": false,
+      "full_rgb_cache_saved": false,
+      "automatic_followup": false,
+      "decision": "保留扩大来源与点状外观的可复现数据版本；全部像素标签核验通过。真实外观代表性、检测和修复收益尚未验证，不提升模型。",
+      "future_plan_requirements": [
+        "同初始化与同更新预算比较原小样本配方和扩充配方，另明确弱参考区监督，不把normal_proxy直接作为硬正常标签。",
+        "按来源汇总匹配/留出外观、稀疏/密集、单类/混合；控制未注入区误改与原线状能力退步。",
+        "保持先检测再固定修复，真值不进入测试权重选择；历史12是开发，54是回归。",
+        "不以逻辑条件量、重复轮次或标签正确性代替独立照片数、真实代表性或模型提升。"
+      ]
+    }
+  ],
+  "iteration_history": [
+    {
+      "id": "segformer_structure_negatives_20261024",
+      "status": "completed",
+      "verification": "passed",
+      "report": "artifacts/evaluations/segformer_structure_negatives_20261024/index.html",
+      "results": "artifacts/evaluations/segformer_structure_negatives_20261024/confirmation.json",
+      "structure_branch_retained": true,
+      "previous_main_candidate_preserved": true,
+      "decision": "保留正常结构补强分支，主起点继续沿用85.72%核心检出的上一轮混合真实监督版本。"
+    },
+    {
+      "id": "segformer_paired_dark_20261024",
+      "status": "completed",
+      "verification": "passed",
+      "report": "artifacts/evaluations/segformer_paired_dark_20261024/index.html",
+      "calibrated_report": "artifacts/evaluations/segformer_paired_dark_20261024/calibrated_pipeline/index.html",
+      "new_dark_core_pixels": 805,
+      "paired_weights_retained": true,
+      "previous_main_candidate_preserved": true,
+      "decision": "保留新增标签、模型和两个工作点的局部收益与误改证据；原高检出主起点继续保留，不把稀疏指标提高当作完整修复升级。"
+    },
+    {
+      "id": "segformer_boundary_guard_20261025",
+      "status": "completed",
+      "verification": "passed",
+      "report": "artifacts/evaluations/segformer_boundary_guard_20261025/index.html",
+      "calibrated_report": "artifacts/evaluations/segformer_boundary_guard_20261025/calibrated_pipeline/index.html",
+      "new_normal_guard_pixels": 860,
+      "positive_labels_unchanged": true,
+      "local_control_weights_retained": true,
+      "previous_main_candidate_preserved": true,
+      "decision": "局部背景拟合改善但未形成整体泛化收益；保留数据/分支/完整取舍，继续以原高检出版为主起点。"
+    },
+    {
+      "id": "segformer_synthetic_faint_sampling_20261025",
+      "status": "completed",
+      "verification": "passed",
+      "report": "artifacts/evaluations/segformer_synthetic_faint_sampling_20261025/index.html",
+      "diagnosis_report": "artifacts/evaluations/segformer_synthetic_diagnosis_20261025/index.html",
+      "new_real_annotations": 0,
+      "both_new_weights_retained": true,
+      "decision": "保留B常规续训和C细弱采样两组权重、配置及全部输出。C作为提高细弱检出的研究分支；B作为较均衡的同预算继续训练对照。原始像素基线继续保留为共同起点和跨绘制方式参照，不替换产品默认。"
+    },
+    {
+      "id": "segformer_render_boundary_comparison_20261025",
+      "status": "completed_verified",
+      "report": "artifacts\\evaluations\\segformer_render_boundary_comparison_20261025\\index.html",
+      "analysis": "artifacts\\evaluations\\segformer_render_boundary_comparison_20261025\\analysis.json",
+      "verification": "artifacts\\evaluations\\segformer_render_boundary_comparison_20261025\\verification.json",
+      "updates": 20556,
+      "new_real_annotations": 0,
+      "decisions": {
+        "multi_renderer": {
+          "passes": false,
+          "deltas": {
+            "withheld_recall": 0.09732144090981716,
+            "withheld_precision": 0.04123091482162607,
+            "faint_recall": -0.05443098741389507,
+            "fragment_recall": -0.028072863508787165,
+            "near_band_fp": 8658.666666666666,
+            "near_band_fraction": 0.14138753116121094
+          }
+        },
+        "local_distance": {
+          "passes": false,
+          "deltas": {
+            "withheld_recall": -0.0001145504667778204,
+            "withheld_precision": -0.00023011920659502896,
+            "faint_recall": -0.0001155641635678754,
+            "fragment_recall": -7.286306846809865e-05,
+            "near_band_fp": -129.33333333333334,
+            "near_band_fraction": -0.0021118864371169055
+          }
+        }
+      }
+    },
+    {
+      "id": "segformer_cldice_comparison_20261025",
+      "status": "completed_verified",
+      "verification": "passed",
+      "report": "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_cldice_comparison_20261025\\index.html",
+      "analysis": "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_cldice_comparison_20261025\\analysis.json",
+      "verification_record": "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\segformer_cldice_comparison_20261025\\verification.json",
+      "updates": 6852,
+      "new_real_annotations": 0,
+      "passes_frozen_rules": false,
+      "decision": "未通过预设的主要收益条件：细弱召回由 64.7965% 变为 64.7564%，下降 0.0402 个百分点，仅 1/3 次训练方向为正。其余冻结保护条件均通过。R2 召回增加 0.4712 个百分点，旧回归非注入区修复 MSE 降低 3.8170%；同时加性探针精确率下降 0.5507 个百分点，旧合成支持区附近的非标签选中像素增加 2.3307%。这些收益和退步同时保留。",
+      "previous_main_candidate_preserved": true
+    },
+    {
+      "id": "segformer_legacy_renderer_development_20261025",
+      "status": "completed_verified_no_training",
+      "report": "artifacts/evaluations/segformer_legacy_renderer_development_20261025/index.html",
+      "decision": "匹配多绘制在R1的四项主要均值均优于旧版；R0/R2各有取舍，没有一方在三个任务全面占优。",
+      "analysis": "artifacts/evaluations/segformer_legacy_renderer_development_20261025/analysis.json",
+      "verification": "artifacts/evaluations/segformer_legacy_renderer_development_20261025/verification.json",
+      "execution_verification": "artifacts/evaluations/segformer_legacy_renderer_development_20261025/execution_verification.json",
+      "training_updates": 0,
+      "new_case_inference_calls": 288,
+      "smoke_inference_calls": 2,
+      "cached_r0_cases": 156,
+      "new_real_annotations": 0,
+      "storage_cap_bytes": 50000000,
+      "decision_record": "artifacts/evaluations/segformer_legacy_renderer_development_20261025/decision.json",
+      "previous_main_candidate_preserved": true
+    },
+    {
+      "id": "segformer_faint_repair_attribution_20261025",
+      "status": "completed_verified_no_training",
+      "report": "artifacts/evaluations/segformer_faint_repair_attribution_20261025/index.html",
+      "decision": "R0/R1细弱子集上，匹配版相对旧版的平均修复劣势，在保留可见检出像素、仅删除完整注入支持外选区后消失。支持外误选是本轮平均差距的主要可解释来源。",
+      "analysis": "artifacts/evaluations/segformer_faint_repair_attribution_20261025/analysis.json",
+      "verification": "artifacts/evaluations/segformer_faint_repair_attribution_20261025/verification.json",
+      "execution_verification": "artifacts/evaluations/segformer_faint_repair_attribution_20261025/execution_verification.json",
+      "training_updates": 0,
+      "new_case_inference_calls": 140,
+      "smoke_inference_calls": 8,
+      "cases": 72,
+      "new_real_annotations": 0,
+      "storage_cap_bytes": 50000000,
+      "decision_record": "artifacts/evaluations/segformer_faint_repair_attribution_20261025/decision.json",
+      "previous_main_candidate_preserved": true
+    },
+    {
+      "id": "segformer_paired_outside_pilot_20261025",
+      "status": "completed_verified_partial_gain",
+      "completed_date": "2026-10-26",
+      "report": "artifacts/evaluations/segformer_paired_outside_pilot_20261025/completion.html",
+      "analysis": "artifacts/evaluations/segformer_paired_outside_pilot_20261025/analysis.json",
+      "decision_record": "artifacts/evaluations/segformer_paired_outside_pilot_20261025/decision.json",
+      "verification": "artifacts/evaluations/segformer_paired_outside_pilot_20261025/verification.json",
+      "training_updates": 4568,
+      "updates_per_arm": 2284,
+      "training_orders": 1,
+      "evaluation_cases": 444,
+      "new_real_annotations": 0,
+      "primary_improvement_percent": 10.493358403161093,
+      "primary_improving_sources": 11,
+      "passes_all_frozen_gates": false,
+      "failed_guards": [
+        {
+          "name": "injection_recall",
+          "scope": "r2_withheld",
+          "control": 0.2658961816172284,
+          "paired": 0.256592883382172,
+          "regression": 0.009303298235056379,
+          "max_regression": 0.005,
+          "passed": false
+        },
+        {
+          "name": "control_change_mse",
+          "scope": "r0_controls",
+          "control": 0.0015285280015733505,
+          "paired": 0.004672580295138889,
+          "regression": 0.0031440522935655387,
+          "max_regression": 0.0001,
+          "passed": false
+        }
+      ],
+      "historical54_evaluated": false,
+      "previous_main_candidate_preserved": true,
+      "product_default_changed": false,
+      "decision": "保留候选的细弱修复与R1整体收益；R2召回及底图改动保护失败，停止原配方扩种子，不替换主线。"
+    },
+    {
+      "id": "segformer_r2_miss_geometry_20261026",
+      "status": "completed_verified_no_training",
+      "report": "artifacts/evaluations/segformer_r2_miss_geometry_20261026/index.html",
+      "analysis": "artifacts/evaluations/segformer_r2_miss_geometry_20261026/analysis.json",
+      "decision_record": "artifacts/evaluations/segformer_r2_miss_geometry_20261026/decision.json",
+      "verification": "artifacts/evaluations/segformer_r2_miss_geometry_20261026/verification.json",
+      "cases": 144,
+      "tracks": 576,
+      "training_updates": 0,
+      "new_model_inference_calls": 0,
+      "new_real_annotations": 0,
+      "previous_main_candidate_preserved": true,
+      "decision": "候选全部FN的98.11%为共有缺口，199/576轨迹共同完全漏检；补回旧TP仅诊断性修复改善1.22%。暂不训练保留损失，优先定位R2外观敏感性。"
+    },
+    {
+      "id": "segformer_r2_shoulder_ablation_20261026",
+      "status": "completed_verified_no_training",
+      "completed_date": "2026-10-26",
+      "report": "artifacts/evaluations/segformer_r2_shoulder_ablation_20261026/index.html",
+      "analysis": "artifacts/evaluations/segformer_r2_shoulder_ablation_20261026/analysis.json",
+      "decision_record": "artifacts/evaluations/segformer_r2_shoulder_ablation_20261026/decision.json",
+      "verification": "artifacts/evaluations/segformer_r2_shoulder_ablation_20261026/verification.json",
+      "cases": 48,
+      "sources": 12,
+      "tracks": 192,
+      "training_updates": 0,
+      "new_condition_inference_calls": 96,
+      "original_smoke_inference_calls": 8,
+      "new_real_annotations": 0,
+      "downloads": 0,
+      "axis_gain_pp": {
+        "control": 0.0800179568194892,
+        "paired": -0.2662321363334108
+      },
+      "previous_main_candidate_preserved": true,
+      "product_default_changed": false,
+      "decision": "去净反号旁带后对照中心线仅+0.08pp、候选-0.27pp，零主带检出轨迹数量不降；停止旁带主因支线。已有候选收益与原失败判定均保留。"
+    },
+    {
+      "id": "segformer_training_coverage_audit_20261026",
+      "status": "completed_verified_coverage_gap",
+      "completed_date": "2026-10-26",
+      "report": "artifacts/evaluations/segformer_training_coverage_audit_20261026/index.html",
+      "analysis": "artifacts/evaluations/segformer_training_coverage_audit_20261026/analysis.json",
+      "decision_record": "artifacts/evaluations/segformer_training_coverage_audit_20261026/decision.json",
+      "verification": "artifacts/evaluations/segformer_training_coverage_audit_20261026/verification.json",
+      "training_jobs_audited": 2284,
+      "training_sources_audited": 571,
+      "development_cases": 444,
+      "development_sources": 12,
+      "training_updates": 0,
+      "new_model_inference_calls": 0,
+      "new_real_annotations": 0,
+      "downloads": 0,
+      "gap_train_share": 0.05994129464073344,
+      "gap_r2_main_share": 0.33670759515810395,
+      "gap_shared_miss_fraction": 0.449477825896648,
+      "gap_residual_error_fraction": {
+        "control": 0.24065360750882306,
+        "paired": 0.241513351063095
+      },
+      "product_default_changed": false,
+      "previous_main_candidate_preserved": true,
+      "decision": "六个低对比/宽度/纹理组合相对覆盖偏少，达到事前诊断优先条件。拟先验证最多170个长线条目的低对比变换，保护短断和控制配额；未创建新输入或启动训练。"
+    },
+    {
+      "id": "segformer_weak_longline_inputs_20261026",
+      "status": "completed_verified_input_ready",
+      "analysis": "artifacts/evaluations/segformer_weak_longline_inputs_20261026/analysis.json",
+      "verification": "artifacts/evaluations/segformer_weak_longline_inputs_20261026/verification.json",
+      "modified_training_jobs": 170,
+      "unique_training_sources": 170,
+      "exact_original_truth_and_ignore": true,
+      "gap_share_before": 0.05994129464073343,
+      "gap_share_after": 0.10975240224290508,
+      "training_updates": 0,
+      "new_model_inference_calls": 0,
+      "decision": "六格全部增加且输入几何保持，达到另行冻结小试条件；不是检测收益。"
+    },
+    {
+      "id": "segformer_targeted_weak_longline_pilot_20261026",
+      "status": "completed_verified_partial_recall_gain_not_promoted",
+      "completed_date": "2026-10-26",
+      "report": "artifacts/evaluations/segformer_targeted_weak_longline_pilot_20261026/index.html",
+      "analysis": "artifacts/evaluations/segformer_targeted_weak_longline_pilot_20261026/analysis.json",
+      "decision_record": "artifacts/evaluations/segformer_targeted_weak_longline_pilot_20261026/decision.json",
+      "verification": "artifacts/evaluations/segformer_targeted_weak_longline_pilot_20261026/verification.json",
+      "independent_primary_verification": "artifacts/evaluations/segformer_targeted_weak_longline_pilot_20261026/independent_primary_verification.json",
+      "training_updates": 4568,
+      "updates_per_arm": 2284,
+      "training_orders": 1,
+      "parameters_per_arm": 3449569,
+      "modified_candidate_inputs": 170,
+      "evaluation_cases": 444,
+      "new_real_annotations": 0,
+      "downloads": 0,
+      "primary_effect": 0.010006479923640343,
+      "primary_pass": false,
+      "improving_sources": 9,
+      "passes_all_frozen_gates": false,
+      "failed_guards": [
+        {
+          "name": "uninjected_change_mse",
+          "scope": "r0",
+          "control": 0.15575730906289287,
+          "weak": 0.1633912070440373,
+          "regression": 0.04901149119147899,
+          "max_regression": 0.01,
+          "passed": false
+        },
+        {
+          "name": "faint_dataset_mse",
+          "scope": "r0",
+          "control": 0.6050157017178005,
+          "weak": 0.6211040284898546,
+          "regression": 0.016088326772054073,
+          "max_regression": 0.0,
+          "passed": false
+        },
+        {
+          "name": "injection_recall",
+          "scope": "r1_matched",
+          "control": 0.7963778103797771,
+          "weak": 0.7883313985852552,
+          "regression": 0.008046411794521813,
+          "max_regression": 0.005,
+          "passed": false
+        },
+        {
+          "name": "whole_repair_mse",
+          "scope": "r1_matched",
+          "control": 2.611516970175284,
+          "weak": 2.85360026359558,
+          "regression": 0.09269834206899585,
+          "max_regression": 0.01,
+          "passed": false
+        },
+        {
+          "name": "faint_dataset_mse",
+          "scope": "r1_matched",
+          "control": 0.711650742424859,
+          "weak": 0.7169022030300564,
+          "regression": 0.005251460605197322,
+          "max_regression": 0.0,
+          "passed": false
+        },
+        {
+          "name": "subgroup_recall",
+          "scope": "r1_matched/short",
+          "control": 0.804994459915164,
+          "weak": 0.7944362634141039,
+          "regression": 0.010558196501060158,
+          "max_regression": 0.01,
+          "passed": false
+        },
+        {
+          "name": "injection_precision",
+          "scope": "r2_withheld",
+          "control": 0.9063037539208743,
+          "weak": 0.8755650725672139,
+          "regression": 0.030738681353660313,
+          "max_regression": 0.005,
+          "passed": false
+        },
+        {
+          "name": "whole_repair_mse",
+          "scope": "r2_withheld",
+          "control": 0.3520052609620271,
+          "weak": 0.36202828972427936,
+          "regression": 0.02847408795783167,
+          "max_regression": 0.01,
+          "passed": false
+        },
+        {
+          "name": "uninjected_change_mse",
+          "scope": "r2_withheld",
+          "control": 0.030254531924455375,
+          "weak": 0.038098547690148164,
+          "regression": 0.2592674639713169,
+          "max_regression": 0.01,
+          "passed": false
+        },
+        {
+          "name": "control_change_mse",
+          "scope": "r0_controls",
+          "control": 0.0015285280015733505,
+          "weak": 0.004085646735297309,
+          "regression": 0.002557118733723959,
+          "max_regression": 0.0001,
+          "passed": false
+        },
+        {
+          "name": "main_repair_mse",
+          "scope": "r2_main",
+          "control": 73.60094787153396,
+          "weak": 73.89616306815002,
+          "regression": 0.29521519661605566,
+          "max_regression": 0.0,
+          "passed": false
+        }
+      ],
+      "product_default_changed": false,
+      "historical54_evaluated": false,
+      "previous_main_candidate_preserved": true,
+      "retained_checkpoints": [
+        "artifacts/evaluations/segformer_targeted_weak_longline_pilot_20261026/control/endpoint.pt",
+        "artifacts/evaluations/segformer_targeted_weak_longline_pilot_20261026/weak/endpoint.pt"
+      ],
+      "decision": "R2主带+1.00pp/9来源改善，但R2精确率-3.07pp、R1修复MSE+9.27%、R2修复MSE+2.85%；停止本配方扩训，保留局部收益记录。"
+    },
+    {
+      "id": "weak_longline_direction_stopped_by_user_20261027",
+      "date": "2026-10-27",
+      "status": "stopped_by_user",
+      "user_instruction": "算了吧，这个方向不要再挖下去了",
+      "scope": "当前弱划痕覆盖增强方向及其拟议的机制复盘、损失组合和追加训练。",
+      "decision": "停止该方向，不再执行上一轮提出的后续分析或训练；保留已有结果和权重，不自动启动替代方向。",
+      "checkpoints_and_results_retained": true,
+      "product_default_changed": false,
+      "resume_requires_explicit_user_instruction": true,
+      "cancelled_next_iteration": {
+        "status": "existing_evidence_review_before_any_new_recipe",
+        "direction": "提高弱主带召回的下一种机制，能否明确区分划痕与纹理，并保留已有粗划痕能力，而非重复数据加量或把两个失效配方直接叠加？",
+        "brief": "artifacts/evaluations/segformer_targeted_weak_longline_pilot_20261026/next_step_brief.json",
+        "necessity_review_completed": true,
+        "necessity_rationale": "这次覆盖确实从6.0%增加到11.0%，但R2主带仅+1.00pp；R1整图MSE+9.27%且12来源全退步，其中83.49%净增加来自粗痕组。覆盖不足只解释了部分问题，不能继续按同一配方加量。",
+        "minimum_scope": "先核对现有损失/保留约束、正常纹理负例和结构分支实验是否已有等价结论，结合当前缓存的损益决定是否存在可证伪的新机制；不重复全面调研或再跑模型。",
+        "decision_if_supported": "仅当具体机制能针对已量化的粗痕退步/纹理误检，且已有实验未排除，才另拟最小对照与停止条件。",
+        "decision_if_rejected": "保留当前较稳基线与部分收益分支，停止追加训练，不为继续实验而组合损失或扩大采样。",
+        "requires_new_real_annotations": false,
+        "training_ready": false,
+        "training_started": false,
+        "not_yet_executed": true,
+        "no_automatic_training": true,
+        "historical54_role": "regression_only",
+        "main_candidate_preserved": true
+      }
+    },
+    {
+      "id": "segformer_a_pipeline_check_20261027",
+      "status": "completed_verified_closed_not_promoted",
+      "completed_date": "2026-10-27",
+      "scope": "Frozen original512 SegFormer + same-mask Telea/A; distinct from stopped weak-augmentation direction.",
+      "report": "artifacts/evaluations/segformer_a_pipeline_check_20261027/index.html",
+      "decision_record": "artifacts/evaluations/segformer_a_pipeline_check_20261027/decision.json",
+      "verification": "artifacts/evaluations/segformer_a_pipeline_check_20261027/verification.json",
+      "interpretation": "artifacts/evaluations/segformer_a_pipeline_check_20261027/interpretation.json",
+      "synthetic_sources": 12,
+      "synthetic_cases": 36,
+      "source_controls": 12,
+      "real_photos": 3,
+      "training_updates": 0,
+      "downloads": 0,
+      "masked_mse_reduction_fraction": -0.00032855222542838014,
+      "improving_sources": 2,
+      "passes_all_frozen_gates": false,
+      "retained_partial_gain": "A未注入区域MSE下降44.85%，但破损区未改善。",
+      "product_default_changed": false,
+      "automatic_followup": false
+    },
+    {
+      "id": "spot_detection_smallfit_20261027",
+      "status": "completed_verified_point_gain_not_promoted",
+      "completed_date": "2026-10-27",
+      "report": "artifacts/evaluations/spot_detection_smallfit_20261027/index.html",
+      "analysis": "artifacts/evaluations/spot_detection_smallfit_20261027/analysis.json",
+      "decision_record": "artifacts/evaluations/spot_detection_smallfit_20261027/decision.json",
+      "verification": "artifacts/evaluations/spot_detection_smallfit_20261027/verification.json",
+      "interpretation": "artifacts/evaluations/spot_detection_smallfit_20261027/interpretation.json",
+      "training_updates": 1280,
+      "updates_per_arm": 640,
+      "training_sources": 4,
+      "training_point_images": 12,
+      "heldout_sources": 12,
+      "heldout_point_images": 36,
+      "evaluation_conditions": 660,
+      "parameters_per_model": 3449569,
+      "parameter_increase": 0,
+      "new_real_annotations": 0,
+      "downloads": 0,
+      "frozen_point_recall": 0.002779113469352251,
+      "continued_line_point_recall": 0.020152396280471486,
+      "spot_point_recall": 0.44027867348823596,
+      "spot_point_evaluable_precision": 0.5135760951879758,
+      "point_repair_mse_reduction_vs_frozen": 0.46869671933957846,
+      "point_repair_mse_reduction_vs_control": 0.4563260910944016,
+      "improving_sources": 12,
+      "passes_all_frozen_gates": false,
+      "failed_guards": [
+        "per_case_fit",
+        "heldout_point_precision",
+        "heldout_uninjected_repair_cost",
+        "heldout_control_fpr",
+        "line_recall_retention",
+        "line_precision_retention"
+      ],
+      "historical54_evaluated": false,
+      "product_default_changed": false,
+      "automatic_followup": false,
+      "scope": "Geometric point-like subset of existing512 synthetic repair images; same source-heldout set reused historically. Not real-photo or unseen-texture performance."
+    },
+    {
+      "id": "damage_type_routing_20261027",
+      "status": "completed_verified_limited_routing_gain_not_promoted",
+      "completed_date": "2026-10-27",
+      "report": "artifacts/evaluations/damage_type_routing_20261027/index.html",
+      "analysis": "artifacts/evaluations/damage_type_routing_20261027/analysis.json",
+      "decision_record": "artifacts/evaluations/damage_type_routing_20261027/decision.json",
+      "verification": "artifacts/evaluations/damage_type_routing_20261027/verification.json",
+      "interpretation": "artifacts/evaluations/damage_type_routing_20261027/interpretation.json",
+      "recipe": "artifacts/evaluations/damage_type_routing_20261027/research_recipe.json",
+      "training_updates": 0,
+      "new_neural_inference_calls": 0,
+      "downloads": 0,
+      "rule_selection_sources": 4,
+      "heldout_sources": 12,
+      "rule_candidates": 9,
+      "selected_rule": {
+        "id": "a256_r3",
+        "max_area": 256,
+        "max_aspect": 3,
+        "max_span": 32,
+        "min_fill": 0.2,
+        "min_area": 1,
+        "connectivity": 8
+      },
+      "evaluation_conditions": 660,
+      "passes_all_frozen_gates": false,
+      "point_recall": 0.41666775963006225,
+      "point_evaluable_precision": 0.543557876870326,
+      "point_mse_reduction_vs_line": 0.4607029681860153,
+      "retained_extra_point_tp_vs_union": 0.9504272990492221,
+      "line_recall": 0.8927571717887909,
+      "line_precision": 0.39728876715376166,
+      "control_fpr_reduction_vs_union": 0.08246998848873544,
+      "failed_guards": [
+        "point_precision",
+        "uninjected_repair",
+        "control_fpr",
+        "line_precision",
+        "line_repair",
+        "control_fpr_reduction_vs_union",
+        "uninjected_repair_reduction_vs_union"
+      ],
+      "historical54_evaluated": false,
+      "product_default_changed": false,
+      "automatic_followup": false
+    },
+    {
+      "id": "mixed_damage_diagnostic_20261027",
+      "status": "completed_verified_dataset_only",
+      "completed_date": "2026-10-27",
+      "report": "artifacts/datasets/mixed_damage_diagnostic_20261027/index.html",
+      "dataset_card": "artifacts/datasets/mixed_damage_diagnostic_20261027/DATASET_CARD.md",
+      "manifest": "artifacts/datasets/mixed_damage_diagnostic_20261027/manifest.json",
+      "manifest_sha256": "85dcfe63cde65640d5b978cbb5f58479f194e51a04acbee5c9c47764a76bef2c",
+      "verification": "artifacts/datasets/mixed_damage_diagnostic_20261027/verification.json",
+      "decision_record": "artifacts/datasets/mixed_damage_diagnostic_20261027/decision.json",
+      "training_sources": 8,
+      "development_sources": 12,
+      "paired_groups": 80,
+      "logical_conditions": 400,
+      "unique_rgb_inputs": 240,
+      "distinct_background_photos": 20,
+      "train_conditions": 160,
+      "development_conditions": 240,
+      "native_size": [
+        512,
+        512
+      ],
+      "new_real_annotations": 0,
+      "training_updates": 0,
+      "model_inference_calls": 0,
+      "downloads": 0,
+      "historical54_evaluated": false,
+      "product_default_changed": false,
+      "synthetic_ground_truth_only": true,
+      "new_blind_test": false,
+      "class_labels": "Nonexclusive counterfactual visible contributions; per-class hidden/ambiguous regions ignored.",
+      "loader": "scripts.data.build_mixed_damage_diagnostic.load_case",
+      "automatic_followup": false,
+      "decision": "保留可复现混合诊断数据。数据正确性已通过，尚无检测或修复性能结论；本轮到数据准备结束。",
+      "future_plan_requirements": [
+        "先说明混合评估如何改变决策，再冻结对照、阈值、来源与预算；不由数据准备自动启动训练。",
+        "分别报告无新增损伤、线状、点状、混合，以及分离/交叠、稀疏/密集；以来源汇总，重复条件不作独立样本。",
+        "输入只给检测器；真值仅作训练或计分，不允许据真值为测试图片选择权重。最终仍由预测掩码进入固定修复。",
+        "混合收益需同时查看两类召回、精确率和未注入区误改，不能用综合均值掩盖某一类退步。"
+      ]
+    },
+    {
+      "id": "mixed_damage_fixed_experts_20261027",
+      "status": "completed_verified_partial_mixed_gain_not_promoted",
+      "completed_date": "2026-10-27",
+      "report": "artifacts/evaluations/mixed_damage_fixed_experts_20261027/index.html",
+      "analysis": "artifacts/evaluations/mixed_damage_fixed_experts_20261027/analysis.json",
+      "paired_analysis": "artifacts/evaluations/mixed_damage_fixed_experts_20261027/paired_analysis.json",
+      "verification": "artifacts/evaluations/mixed_damage_fixed_experts_20261027/verification.json",
+      "decision_record": "artifacts/evaluations/mixed_damage_fixed_experts_20261027/decision.json",
+      "interpretation": "artifacts/evaluations/mixed_damage_fixed_experts_20261027/interpretation.json",
+      "dataset": "artifacts/datasets/mixed_damage_diagnostic_20261027/manifest.json",
+      "training_pool_sources": 8,
+      "development_sources": 12,
+      "logical_conditions": 400,
+      "unique_inputs": 240,
+      "comparison_records": 1600,
+      "training_updates": 0,
+      "new_neural_inference_calls": 500,
+      "verification_forward_calls_included": 20,
+      "downloads": 0,
+      "new_real_annotations": 0,
+      "historical54_evaluated": false,
+      "product_default_changed": false,
+      "automatic_followup": false,
+      "mixed_source_macro": {
+        "line": {
+          "line_selection": 0.9876958003849429,
+          "spot_selection": 0.3026221715395294,
+          "precision": 0.9899929737218617,
+          "spot_mse": 3161.824128857901,
+          "outside_support_mse": 0.05290167526821531,
+          "full_mse": 35.26274579101139
+        },
+        "spot": {
+          "line_selection": 0.7153806933556653,
+          "spot_selection": 0.49872172323834535,
+          "precision": 0.6115802552485853,
+          "spot_mse": 2670.936355096395,
+          "outside_support_mse": 17.672879551043305,
+          "full_mse": 99.42866112126245
+        },
+        "union": {
+          "line_selection": 0.9935319718251724,
+          "spot_selection": 0.5645041908743186,
+          "precision": 0.6549331836551907,
+          "spot_mse": 1856.6360242086218,
+          "outside_support_mse": 16.3407828914567,
+          "full_mse": 37.51234005557166
+        },
+        "routed": {
+          "line_selection": 0.9899326279949877,
+          "spot_selection": 0.49988965002063795,
+          "precision": 0.7098428075682479,
+          "spot_mse": 2202.279427871995,
+          "outside_support_mse": 13.845153059671091,
+          "full_mse": 38.67982171641456
+        }
+      },
+      "effects": {
+        "spot": {
+          "point_recall_gain_pp": 19.609955169881594,
+          "point_mse_reduction": 0.1552546105525554,
+          "visible_mse_reduction": -1.3370750313935007,
+          "full_mse_relative_change": 1.8196517001409234,
+          "improved_point_recall_sources": 12,
+          "improved_full_mse_sources": 1
+        },
+        "union": {
+          "point_recall_gain_pp": 26.188201933478915,
+          "point_mse_reduction": 0.41279592142297084,
+          "visible_mse_reduction": 0.3824383759660752,
+          "full_mse_relative_change": 0.06379520976309516,
+          "improved_point_recall_sources": 12,
+          "improved_full_mse_sources": 8
+        },
+        "routed": {
+          "point_recall_gain_pp": 19.726747848110854,
+          "point_mse_reduction": 0.3034782017849008,
+          "visible_mse_reduction": 0.28185723398221385,
+          "full_mse_relative_change": 0.09690328557097772,
+          "improved_point_recall_sources": 12,
+          "improved_full_mse_sources": 9
+        }
+      },
+      "gates": {
+        "union": {
+          "checks": {
+            "point_recall_gain": true,
+            "line_recall_preserved": true,
+            "binary_precision": false,
+            "normal_proxy_fpr": false,
+            "visible_repair_gain": true,
+            "whole_repair_guard": false,
+            "outside_repair_guard": false
+          },
+          "all_gates_passed": false
+        },
+        "routed": {
+          "checks": {
+            "point_recall_gain": true,
+            "line_recall_preserved": true,
+            "binary_precision": false,
+            "normal_proxy_fpr": false,
+            "visible_repair_gain": true,
+            "whole_repair_guard": false,
+            "outside_repair_guard": false
+          },
+          "all_gates_passed": false
+        }
+      },
+      "scope": "Repeated-source synthetic diagnostic; no real-photo or new-blind-test claim. Strong procedural lines differ from old weak-line task."
+    },
+    {
+      "id": "native_point_mixed_v2_20261027",
+      "status": "completed_verified_dataset_only",
+      "completed_date": "2026-10-27",
+      "report": "artifacts/datasets/native_point_mixed_v2_20261027/index.html",
+      "dataset_card": "artifacts/datasets/native_point_mixed_v2_20261027/DATASET_CARD.md",
+      "groups": "artifacts/datasets/native_point_mixed_v2_20261027/groups.json",
+      "groups_sha256": "37c2ac30d98566af9cf8ad399669f9a5da49001b866d7e45f533aeaea401d54e",
+      "train_manifest": "artifacts/datasets/native_point_mixed_v2_20261027/train_manifest.json",
+      "development_manifest": "artifacts/datasets/native_point_mixed_v2_20261027/development_manifest.json",
+      "protocol": "artifacts/datasets/native_point_mixed_v2_20261027/protocol.json",
+      "verification": "artifacts/datasets/native_point_mixed_v2_20261027/verification.json",
+      "decision_record": "artifacts/datasets/native_point_mixed_v2_20261027/decision.json",
+      "training_sources": 570,
+      "development_sources": 12,
+      "native_crops": 582,
+      "logical_conditions": 23520,
+      "train_conditions": 22800,
+      "development_conditions": 720,
+      "unique_rgb_inputs_by_role": {
+        "train": 12540,
+        "development": 384
+      },
+      "training_families": [
+        "ragged_chip",
+        "granular_flake"
+      ],
+      "heldout_family": "soft_pit",
+      "quarantined_sources": [
+        "smithsonian_ld1-1722680953733-1722680966537-0"
+      ],
+      "alternate_candidates_not_released": 571,
+      "all_backgrounds_weak_reference": true,
+      "new_real_pixel_annotations": 0,
+      "training_updates": 0,
+      "model_inference_calls": 0,
+      "downloads": 0,
+      "historical54_pixels_read": false,
+      "product_default_changed": false,
+      "new_blind_test": false,
+      "full_rgb_cache_saved": false,
+      "automatic_followup": false,
+      "decision": "保留扩大来源与点状外观的可复现数据版本；全部像素标签核验通过。真实外观代表性、检测和修复收益尚未验证，不提升模型。",
+      "future_plan_requirements": [
+        "同初始化与同更新预算比较原小样本配方和扩充配方，另明确弱参考区监督，不把normal_proxy直接作为硬正常标签。",
+        "按来源汇总匹配/留出外观、稀疏/密集、单类/混合；控制未注入区误改与原线状能力退步。",
+        "保持先检测再固定修复，真值不进入测试权重选择；历史12是开发，54是回归。",
+        "不以逻辑条件量、重复轮次或标签正确性代替独立照片数、真实代表性或模型提升。"
+      ]
+    },
+    {
+      "id": "native_point_coverage_pilot_20261027",
+      "status": "completed_verified_research_only_not_promoted",
+      "completed_date": "2026-10-27",
+      "report": "artifacts/evaluations/native_point_coverage_pilot_20261027/index.html",
+      "protocol": "artifacts/evaluations/native_point_coverage_pilot_20261027/protocol.json",
+      "verification": "artifacts/evaluations/native_point_coverage_pilot_20261027/verification.json",
+      "interpretation": "artifacts/evaluations/native_point_coverage_pilot_20261027/interpretation.json",
+      "decision_record": "artifacts/evaluations/native_point_coverage_pilot_20261027/decision.json",
+      "checkpoints": {
+        "control": {
+          "path": "artifacts/evaluations/native_point_coverage_pilot_20261027/control/endpoint.pt",
+          "sha256": "8cdb0c0d57fa7979217f13226f7f648e4828a46cb1205fa6a5bc9f6e6ac8ad36",
+          "parameters": 3449569,
+          "scope": "research_only_not_default",
+          "threshold": 0.39
+        },
+        "expanded": {
+          "path": "artifacts/evaluations/native_point_coverage_pilot_20261027/expanded/endpoint.pt",
+          "sha256": "e67bef138dbf4695864207a0d90a91e529e52fed4fee14dbaaf5ec4a4effef0e",
+          "parameters": 3449569,
+          "scope": "research_only_not_default",
+          "threshold": 0.39
+        }
+      },
+      "training_updates": 2560,
+      "updates_per_arm": 1280,
+      "source_counts": {
+        "control": 8,
+        "expanded": 570
+      },
+      "evaluation_sources": 12,
+      "primary_delta": 0.00584469776006491,
+      "improving_sources": 5,
+      "point_mse_reduction_vs_control": -0.1283372805635976,
+      "full_mse_change_vs_control": 0.07078579274422281,
+      "checks": {
+        "point_gain": false,
+        "improving_sources": false,
+        "matched_precision_absolute": false,
+        "matched_precision_retained": true,
+        "heldout_point_retained": false,
+        "heldout_precision": false,
+        "control_selection": true,
+        "point_repair_gain": false,
+        "full_repair_vs_control": false,
+        "full_repair_vs_frozen": true,
+        "outside_vs_control": false,
+        "outside_vs_frozen": false,
+        "old_line_precision": false,
+        "old_line_recall": true,
+        "old_line_full_repair": false
+      },
+      "all_gates_passed": false,
+      "downloads": 0,
+      "new_real_annotations": 0,
+      "historical54_pixels_read": false,
+      "product_default_changed": false,
+      "automatic_followup": false,
+      "scope": "8vs570source exposure under a common newv2soft-reference recipe, not oldsmallfit versus newdata and not an ablation of the regularizer.",
+      "one_seed_only": true,
+      "error_localization": "artifacts/evaluations/native_point_coverage_pilot_20261027/error_localization.json",
+      "retained_gain": {
+        "control_normal_proxy_selection_small": 0.01828161875406901,
+        "control_normal_proxy_selection_expanded": 2.0662943522135418e-05,
+        "warning": "No-injection improvement does not establish mixed-damage repair quality."
+      },
+      "retention_reason": "Preserve both bounded endpoints and measured benefits/failures; no automatic scaling or default replacement."
+    },
+    {
+      "id": "native_point_false_edit_attribution_20261027",
+      "status": "completed_verified_diagnostic_only",
+      "completed_date": "2026-10-27",
+      "report": "artifacts/evaluations/native_point_false_edit_attribution_20261027/index.html",
+      "protocol": "artifacts/evaluations/native_point_false_edit_attribution_20261027/protocol.json",
+      "verification": "artifacts/evaluations/native_point_false_edit_attribution_20261027/verification.json",
+      "decision_record": "artifacts/evaluations/native_point_false_edit_attribution_20261027/decision.json",
+      "training_updates": 0,
+      "model_inference_calls": 0,
+      "downloads": 0,
+      "new_real_annotations": 0,
+      "historical54_pixels_read": false,
+      "product_default_changed": false,
+      "deployment_recipe_created": false,
+      "evaluation_sources": 12,
+      "logical_mixed_conditions": 288,
+      "unique_mixed_inputs": 216,
+      "supports_local_constraint_investigation": true,
+      "checks": {
+        "near_full_gain": true,
+        "near_improving_sources": true,
+        "spot_preserved_or_improved": true,
+        "near_dominant_order_averaged": true,
+        "heldout_direction_preserved": true
+      },
+      "near_full_improving_sources": 12,
+      "matched_full_mse_original": 30.34418746497896,
+      "matched_full_mse_remove_near": 13.379357477029165,
+      "matched_spot_mse_original": 367.5064601528158,
+      "matched_spot_mse_remove_near": 214.13739845597172,
+      "matched_full_attribution": {
+        "near_marginal_reduction": 16.964829987949795,
+        "far_marginal_reduction": 9.613781915770636,
+        "joint_reduction": 24.24582639667723,
+        "interaction": 2.3327855070432015,
+        "near_order_averaged": 15.798437234428192,
+        "far_order_averaged": 8.447389162249035
+      },
+      "retained_checkpoints": {
+        "control": {
+          "path": "artifacts/evaluations/native_point_coverage_pilot_20261027/control/endpoint.pt",
+          "sha256": "8cdb0c0d57fa7979217f13226f7f648e4828a46cb1205fa6a5bc9f6e6ac8ad36",
+          "parameters": 3449569,
+          "scope": "research_only_not_default",
+          "threshold": 0.39
+        },
+        "expanded": {
+          "path": "artifacts/evaluations/native_point_coverage_pilot_20261027/expanded/endpoint.pt",
+          "sha256": "e67bef138dbf4695864207a0d90a91e529e52fed4fee14dbaaf5ec4a4effef0e",
+          "parameters": 3449569,
+          "scope": "research_only_not_default",
+          "threshold": 0.39
+        }
+      },
+      "limits": [
+        "All interventions use known synthetic support; not deployable corrections or measured detector improvement.",
+        "Ground truth is limited to synthetic visible damage; backgrounds can contain original damage, so normal_proxy is not certified normal.",
+        "Telea responds nonlinearly to mask geometry and context; local and far effects may interact.",
+        "Does not recover missed pixels or establish whether a learned local constraint can reproduce this behavior.",
+        "One fixed detector pair,12historically reused development sources; no real-label or new-blind-test claim."
+      ],
+      "automatic_followup_training": false,
+      "conclusion": "Preserve570source gains. Near false selections have major repair cost, especially dense damage; far selections remain important in sparse damage. This oracle intervention preserves recall but is not a learned detector improvement."
+    },
+    {
+      "id": "native_point_local_constraint_review_20261027",
+      "status": "completed_review_no_training",
+      "completed_date": "2026-10-27",
+      "report": "artifacts/evaluations/native_point_local_constraint_review_20261027/index.html",
+      "decision_record": "artifacts/evaluations/native_point_local_constraint_review_20261027/decision.json",
+      "verification": "artifacts/evaluations/native_point_local_constraint_review_20261027/verification.json",
+      "reviewed_summary": "artifacts/evaluations/native_point_local_constraint_review_20261027/reviewed_summary.json",
+      "proposed_training_target": "binary_scratch_and_damage_detector_not_repair_model",
+      "training_decision": "do_not_launch_proposed_extra_local_soft_BCE_continuation",
+      "reason": "Near support is already supervised and carries substantial output-gradient mass; oracle removal isolates costly errors but does not establish a deficit of local loss weight. Past related trials showed near-zero gains or recall tradeoffs. Current evidence does not justify another simple amplification trial.",
+      "scope_of_stop": "Only the proposed simple extra local-background loss continuation; not all detector improvements or data work.",
+      "prior_recommendation_withdrawn": "artifacts/evaluations/native_point_false_edit_attribution_20261027/decision.json",
+      "retained_checkpoints": {
+        "control": {
+          "path": "artifacts/evaluations/native_point_coverage_pilot_20261027/control/endpoint.pt",
+          "sha256": "8cdb0c0d57fa7979217f13226f7f648e4828a46cb1205fa6a5bc9f6e6ac8ad36",
+          "parameters": 3449569,
+          "scope": "research_only_not_default",
+          "threshold": 0.39
+        },
+        "expanded": {
+          "path": "artifacts/evaluations/native_point_coverage_pilot_20261027/expanded/endpoint.pt",
+          "sha256": "e67bef138dbf4695864207a0d90a91e529e52fed4fee14dbaaf5ec4a4effef0e",
+          "parameters": 3449569,
+          "scope": "research_only_not_default",
+          "threshold": 0.39
+        }
+      },
+      "training_updates": 0,
+      "model_inference_calls": 64,
+      "downloads": 0,
+      "new_real_annotations": 0,
+      "new_development_or54_image_evaluation": false,
+      "product_default_changed": false,
+      "automatic_followup_training": false,
+      "reopen_condition": "New concrete evidence for a distinct trainable failure mechanism or changed data conditions, and why its controlled test adds information beyond these studies. A smaller local coefficient or the existing oracle gain alone is insufficient."
+    },
+    {
+      "id": "native_point_workpoints_20261029",
+      "status": "completed_verified_partial_repair_gain_no_qualified_workpoint",
+      "completed_date": "2026-10-29",
+      "report": "artifacts\\evaluations\\native_point_workpoints_20261029\\review.html",
+      "decision_record": "artifacts\\evaluations\\native_point_workpoints_20261029\\interpretation.json",
+      "verification": "artifacts\\evaluations\\native_point_workpoints_20261029\\delivery_verification.json",
+      "training_updates": 0,
+      "model_inference_calls": 1584,
+      "repair_records": 13140,
+      "product_default_changed": false,
+      "next_action": "Close the bounded threshold check; retain curves and partial gains. No automatic extra sweep or training.",
+      "limitations": [
+        "Twelve historical development sources, not a new blind test.",
+        "Five discrete thresholds do not rule out every intermediate threshold.",
+        "Single-model curves only: newly thresholded unions were not evaluated. No conclusion that all routing or union recipes fail.",
+        "Failure of joint gates does not prove architecture or data are incapable; no automatic justification for a refinement head.",
+        "Fallback .39 in selection.json is not a recommended or passing threshold. Zero fallback improvements in decision.json do not erase other thresholds partial benefits."
+      ]
+    },
+    {
+      "id": "native_point_repair_objective_review_20261029",
+      "status": "completed_verified_repair_first_reassessment",
+      "completed_date": "2026-10-29",
+      "report": "artifacts\\evaluations\\native_point_repair_objective_review_20261029\\index.html",
+      "decision_record": "artifacts\\evaluations\\native_point_repair_objective_review_20261029\\decision.json",
+      "verification": "artifacts\\evaluations\\native_point_repair_objective_review_20261029\\verification.json",
+      "training_updates": 0,
+      "model_inference_calls": 0,
+      "product_default_changed": false,
+      "visual_candidates": [
+        "expanded@0.8",
+        "expanded@0.95"
+      ]
+    }
+  ],
+  "retained_real_iteration_candidate": {
+    "id": "segformer_real_supervision_original_loss_mixed_real_20261024",
+    "status": "retained_for_further_improvement",
+    "use_as_next_training_start": false,
+    "checkpoint": "artifacts/evaluations/segformer_real_supervision_20261024/matched_original_loss/mixed_real/endpoint.pt",
+    "checkpoint_sha256": "0710c873c93f82ad600f6575da159a83b74c645f2d6c731a60b6ed307c0266f9",
+    "detector_config": "artifacts/evaluations/segformer_real_supervision_20261024/matched_original_loss/mixed_real_research_detector.json",
+    "detector_config_sha256": "80b3eca9133133bdc7e17c533bdd7b8c395772c6ce24548f39876232762fb13b",
+    "report": "artifacts/evaluations/segformer_real_supervision_20261024/matched_original_loss/index.html",
+    "results": "artifacts/evaluations/segformer_real_supervision_20261024/matched_original_loss/confirmation.json",
+    "verification": "artifacts/evaluations/segformer_real_supervision_20261024/matched_original_loss/verification.json",
+    "arm": "mixed_real",
+    "matched_control_arm": "synthetic",
+    "reported_threshold": 0.02,
+    "real_positive_source_count": 3,
+    "real_marked_core_source_macro_recall": 0.8571795842,
+    "control_real_marked_core_source_macro_recall": 0.1818995984,
+    "worst_marked_normal_fpr": 0.091954023,
+    "historical_numeric_adoption_gates_passed": false,
+    "interpretation": "保留已观察到的核心检出提升，作为下一轮改进起点；稀疏核心检出不是全图准确率，误检与修复误差退步继续记录。原实验门槛与结果保持原样。"
+  },
+  "last_completed_research": {
+    "id": "native_point_coverage_pilot_20261027",
+    "status": "completed_verified_research_only_not_promoted",
+    "completed_date": "2026-10-27",
+    "report": "artifacts/evaluations/native_point_coverage_pilot_20261027/index.html",
+    "protocol": "artifacts/evaluations/native_point_coverage_pilot_20261027/protocol.json",
+    "verification": "artifacts/evaluations/native_point_coverage_pilot_20261027/verification.json",
+    "interpretation": "artifacts/evaluations/native_point_coverage_pilot_20261027/interpretation.json",
+    "decision_record": "artifacts/evaluations/native_point_coverage_pilot_20261027/decision.json",
+    "checkpoints": {
+      "control": {
+        "path": "artifacts/evaluations/native_point_coverage_pilot_20261027/control/endpoint.pt",
+        "sha256": "8cdb0c0d57fa7979217f13226f7f648e4828a46cb1205fa6a5bc9f6e6ac8ad36",
+        "parameters": 3449569,
+        "scope": "research_only_not_default",
+        "threshold": 0.39
+      },
+      "expanded": {
+        "path": "artifacts/evaluations/native_point_coverage_pilot_20261027/expanded/endpoint.pt",
+        "sha256": "e67bef138dbf4695864207a0d90a91e529e52fed4fee14dbaaf5ec4a4effef0e",
+        "parameters": 3449569,
+        "scope": "research_only_not_default",
+        "threshold": 0.39
+      }
+    },
+    "training_updates": 2560,
+    "updates_per_arm": 1280,
+    "source_counts": {
+      "control": 8,
+      "expanded": 570
+    },
+    "evaluation_sources": 12,
+    "primary_delta": 0.00584469776006491,
+    "improving_sources": 5,
+    "point_mse_reduction_vs_control": -0.1283372805635976,
+    "full_mse_change_vs_control": 0.07078579274422281,
+    "checks": {
+      "point_gain": false,
+      "improving_sources": false,
+      "matched_precision_absolute": false,
+      "matched_precision_retained": true,
+      "heldout_point_retained": false,
+      "heldout_precision": false,
+      "control_selection": true,
+      "point_repair_gain": false,
+      "full_repair_vs_control": false,
+      "full_repair_vs_frozen": true,
+      "outside_vs_control": false,
+      "outside_vs_frozen": false,
+      "old_line_precision": false,
+      "old_line_recall": true,
+      "old_line_full_repair": false
+    },
+    "all_gates_passed": false,
+    "downloads": 0,
+    "new_real_annotations": 0,
+    "historical54_pixels_read": false,
+    "product_default_changed": false,
+    "automatic_followup": false,
+    "scope": "8vs570source exposure under a common newv2soft-reference recipe, not oldsmallfit versus newdata and not an ablation of the regularizer.",
+    "one_seed_only": true,
+    "error_localization": "artifacts/evaluations/native_point_coverage_pilot_20261027/error_localization.json",
+    "retained_gain": {
+      "control_normal_proxy_selection_small": 0.01828161875406901,
+      "control_normal_proxy_selection_expanded": 2.0662943522135418e-05,
+      "warning": "No-injection improvement does not establish mixed-damage repair quality."
+    },
+    "retention_reason": "Preserve both bounded endpoints and measured benefits/failures; no automatic scaling or default replacement."
+  },
+  "last_completed_experiment": {
+    "id": "native_point_coverage_pilot_20261027",
+    "status": "completed_verified_research_only_not_promoted",
+    "completed_date": "2026-10-27",
+    "report": "artifacts/evaluations/native_point_coverage_pilot_20261027/index.html",
+    "protocol": "artifacts/evaluations/native_point_coverage_pilot_20261027/protocol.json",
+    "verification": "artifacts/evaluations/native_point_coverage_pilot_20261027/verification.json",
+    "interpretation": "artifacts/evaluations/native_point_coverage_pilot_20261027/interpretation.json",
+    "decision_record": "artifacts/evaluations/native_point_coverage_pilot_20261027/decision.json",
+    "checkpoints": {
+      "control": {
+        "path": "artifacts/evaluations/native_point_coverage_pilot_20261027/control/endpoint.pt",
+        "sha256": "8cdb0c0d57fa7979217f13226f7f648e4828a46cb1205fa6a5bc9f6e6ac8ad36",
+        "parameters": 3449569,
+        "scope": "research_only_not_default",
+        "threshold": 0.39
+      },
+      "expanded": {
+        "path": "artifacts/evaluations/native_point_coverage_pilot_20261027/expanded/endpoint.pt",
+        "sha256": "e67bef138dbf4695864207a0d90a91e529e52fed4fee14dbaaf5ec4a4effef0e",
+        "parameters": 3449569,
+        "scope": "research_only_not_default",
+        "threshold": 0.39
+      }
+    },
+    "training_updates": 2560,
+    "updates_per_arm": 1280,
+    "source_counts": {
+      "control": 8,
+      "expanded": 570
+    },
+    "evaluation_sources": 12,
+    "primary_delta": 0.00584469776006491,
+    "improving_sources": 5,
+    "point_mse_reduction_vs_control": -0.1283372805635976,
+    "full_mse_change_vs_control": 0.07078579274422281,
+    "checks": {
+      "point_gain": false,
+      "improving_sources": false,
+      "matched_precision_absolute": false,
+      "matched_precision_retained": true,
+      "heldout_point_retained": false,
+      "heldout_precision": false,
+      "control_selection": true,
+      "point_repair_gain": false,
+      "full_repair_vs_control": false,
+      "full_repair_vs_frozen": true,
+      "outside_vs_control": false,
+      "outside_vs_frozen": false,
+      "old_line_precision": false,
+      "old_line_recall": true,
+      "old_line_full_repair": false
+    },
+    "all_gates_passed": false,
+    "downloads": 0,
+    "new_real_annotations": 0,
+    "historical54_pixels_read": false,
+    "product_default_changed": false,
+    "automatic_followup": false,
+    "scope": "8vs570source exposure under a common newv2soft-reference recipe, not oldsmallfit versus newdata and not an ablation of the regularizer.",
+    "one_seed_only": true,
+    "error_localization": "artifacts/evaluations/native_point_coverage_pilot_20261027/error_localization.json",
+    "retained_gain": {
+      "control_normal_proxy_selection_small": 0.01828161875406901,
+      "control_normal_proxy_selection_expanded": 2.0662943522135418e-05,
+      "warning": "No-injection improvement does not establish mixed-damage repair quality."
+    },
+    "retention_reason": "Preserve both bounded endpoints and measured benefits/failures; no automatic scaling or default replacement."
+  },
+  "retained_research_experiments": [
+    {
+      "id": "segformer_render_boundary_comparison_20261025",
+      "checkpoints": [
+        "artifacts\\evaluations\\segformer_render_boundary_comparison_20261025\\control_s1\\endpoint.pt",
+        "artifacts\\evaluations\\segformer_render_boundary_comparison_20261025\\multi_renderer_s1\\endpoint.pt",
+        "artifacts\\evaluations\\segformer_render_boundary_comparison_20261025\\local_distance_s1\\endpoint.pt",
+        "artifacts\\evaluations\\segformer_render_boundary_comparison_20261025\\multi_renderer_s2\\endpoint.pt",
+        "artifacts\\evaluations\\segformer_render_boundary_comparison_20261025\\local_distance_s2\\endpoint.pt",
+        "artifacts\\evaluations\\segformer_render_boundary_comparison_20261025\\control_s2\\endpoint.pt",
+        "artifacts\\evaluations\\segformer_render_boundary_comparison_20261025\\local_distance_s3\\endpoint.pt",
+        "artifacts\\evaluations\\segformer_render_boundary_comparison_20261025\\control_s3\\endpoint.pt",
+        "artifacts\\evaluations\\segformer_render_boundary_comparison_20261025\\multi_renderer_s3\\endpoint.pt"
+      ],
+      "reason": "保留全部3种子结果及局部收益/退步，不挑选最优种子冒充总体升级。"
+    },
+    {
+      "id": "segformer_paired_outside_pilot_20261025",
+      "status": "completed_verified_partial_gain",
+      "completed_date": "2026-10-26",
+      "report": "artifacts/evaluations/segformer_paired_outside_pilot_20261025/completion.html",
+      "analysis": "artifacts/evaluations/segformer_paired_outside_pilot_20261025/analysis.json",
+      "decision_record": "artifacts/evaluations/segformer_paired_outside_pilot_20261025/decision.json",
+      "verification": "artifacts/evaluations/segformer_paired_outside_pilot_20261025/verification.json",
+      "training_updates": 4568,
+      "updates_per_arm": 2284,
+      "training_orders": 1,
+      "evaluation_cases": 444,
+      "new_real_annotations": 0,
+      "primary_improvement_percent": 10.493358403161093,
+      "primary_improving_sources": 11,
+      "passes_all_frozen_gates": false,
+      "failed_guards": [
+        {
+          "name": "injection_recall",
+          "scope": "r2_withheld",
+          "control": 0.2658961816172284,
+          "paired": 0.256592883382172,
+          "regression": 0.009303298235056379,
+          "max_regression": 0.005,
+          "passed": false
+        },
+        {
+          "name": "control_change_mse",
+          "scope": "r0_controls",
+          "control": 0.0015285280015733505,
+          "paired": 0.004672580295138889,
+          "regression": 0.0031440522935655387,
+          "max_regression": 0.0001,
+          "passed": false
+        }
+      ],
+      "historical54_evaluated": false,
+      "previous_main_candidate_preserved": true,
+      "product_default_changed": false,
+      "decision": "保留候选的细弱修复与R1整体收益；R2召回及底图改动保护失败，停止原配方扩种子，不替换主线。"
+    },
+    {
+      "id": "segformer_targeted_weak_longline_pilot_20261026",
+      "status": "completed_verified_partial_recall_gain_not_promoted",
+      "completed_date": "2026-10-26",
+      "report": "artifacts/evaluations/segformer_targeted_weak_longline_pilot_20261026/index.html",
+      "analysis": "artifacts/evaluations/segformer_targeted_weak_longline_pilot_20261026/analysis.json",
+      "decision_record": "artifacts/evaluations/segformer_targeted_weak_longline_pilot_20261026/decision.json",
+      "verification": "artifacts/evaluations/segformer_targeted_weak_longline_pilot_20261026/verification.json",
+      "independent_primary_verification": "artifacts/evaluations/segformer_targeted_weak_longline_pilot_20261026/independent_primary_verification.json",
+      "training_updates": 4568,
+      "updates_per_arm": 2284,
+      "training_orders": 1,
+      "parameters_per_arm": 3449569,
+      "modified_candidate_inputs": 170,
+      "evaluation_cases": 444,
+      "new_real_annotations": 0,
+      "downloads": 0,
+      "primary_effect": 0.010006479923640343,
+      "primary_pass": false,
+      "improving_sources": 9,
+      "passes_all_frozen_gates": false,
+      "failed_guards": [
+        {
+          "name": "uninjected_change_mse",
+          "scope": "r0",
+          "control": 0.15575730906289287,
+          "weak": 0.1633912070440373,
+          "regression": 0.04901149119147899,
+          "max_regression": 0.01,
+          "passed": false
+        },
+        {
+          "name": "faint_dataset_mse",
+          "scope": "r0",
+          "control": 0.6050157017178005,
+          "weak": 0.6211040284898546,
+          "regression": 0.016088326772054073,
+          "max_regression": 0.0,
+          "passed": false
+        },
+        {
+          "name": "injection_recall",
+          "scope": "r1_matched",
+          "control": 0.7963778103797771,
+          "weak": 0.7883313985852552,
+          "regression": 0.008046411794521813,
+          "max_regression": 0.005,
+          "passed": false
+        },
+        {
+          "name": "whole_repair_mse",
+          "scope": "r1_matched",
+          "control": 2.611516970175284,
+          "weak": 2.85360026359558,
+          "regression": 0.09269834206899585,
+          "max_regression": 0.01,
+          "passed": false
+        },
+        {
+          "name": "faint_dataset_mse",
+          "scope": "r1_matched",
+          "control": 0.711650742424859,
+          "weak": 0.7169022030300564,
+          "regression": 0.005251460605197322,
+          "max_regression": 0.0,
+          "passed": false
+        },
+        {
+          "name": "subgroup_recall",
+          "scope": "r1_matched/short",
+          "control": 0.804994459915164,
+          "weak": 0.7944362634141039,
+          "regression": 0.010558196501060158,
+          "max_regression": 0.01,
+          "passed": false
+        },
+        {
+          "name": "injection_precision",
+          "scope": "r2_withheld",
+          "control": 0.9063037539208743,
+          "weak": 0.8755650725672139,
+          "regression": 0.030738681353660313,
+          "max_regression": 0.005,
+          "passed": false
+        },
+        {
+          "name": "whole_repair_mse",
+          "scope": "r2_withheld",
+          "control": 0.3520052609620271,
+          "weak": 0.36202828972427936,
+          "regression": 0.02847408795783167,
+          "max_regression": 0.01,
+          "passed": false
+        },
+        {
+          "name": "uninjected_change_mse",
+          "scope": "r2_withheld",
+          "control": 0.030254531924455375,
+          "weak": 0.038098547690148164,
+          "regression": 0.2592674639713169,
+          "max_regression": 0.01,
+          "passed": false
+        },
+        {
+          "name": "control_change_mse",
+          "scope": "r0_controls",
+          "control": 0.0015285280015733505,
+          "weak": 0.004085646735297309,
+          "regression": 0.002557118733723959,
+          "max_regression": 0.0001,
+          "passed": false
+        },
+        {
+          "name": "main_repair_mse",
+          "scope": "r2_main",
+          "control": 73.60094787153396,
+          "weak": 73.89616306815002,
+          "regression": 0.29521519661605566,
+          "max_regression": 0.0,
+          "passed": false
+        }
+      ],
+      "product_default_changed": false,
+      "historical54_evaluated": false,
+      "previous_main_candidate_preserved": true,
+      "retained_checkpoints": [
+        "artifacts/evaluations/segformer_targeted_weak_longline_pilot_20261026/control/endpoint.pt",
+        "artifacts/evaluations/segformer_targeted_weak_longline_pilot_20261026/weak/endpoint.pt"
+      ],
+      "decision": "R2主带+1.00pp/9来源改善，但R2精确率-3.07pp、R1修复MSE+9.27%、R2修复MSE+2.85%；停止本配方扩训，保留局部收益记录。"
+    },
+    {
+      "id": "spot_detection_smallfit_20261027",
+      "status": "completed_verified_point_gain_not_promoted",
+      "completed_date": "2026-10-27",
+      "report": "artifacts/evaluations/spot_detection_smallfit_20261027/index.html",
+      "analysis": "artifacts/evaluations/spot_detection_smallfit_20261027/analysis.json",
+      "decision_record": "artifacts/evaluations/spot_detection_smallfit_20261027/decision.json",
+      "verification": "artifacts/evaluations/spot_detection_smallfit_20261027/verification.json",
+      "interpretation": "artifacts/evaluations/spot_detection_smallfit_20261027/interpretation.json",
+      "training_updates": 1280,
+      "updates_per_arm": 640,
+      "training_sources": 4,
+      "training_point_images": 12,
+      "heldout_sources": 12,
+      "heldout_point_images": 36,
+      "evaluation_conditions": 660,
+      "parameters_per_model": 3449569,
+      "parameter_increase": 0,
+      "new_real_annotations": 0,
+      "downloads": 0,
+      "frozen_point_recall": 0.002779113469352251,
+      "continued_line_point_recall": 0.020152396280471486,
+      "spot_point_recall": 0.44027867348823596,
+      "spot_point_evaluable_precision": 0.5135760951879758,
+      "point_repair_mse_reduction_vs_frozen": 0.46869671933957846,
+      "point_repair_mse_reduction_vs_control": 0.4563260910944016,
+      "improving_sources": 12,
+      "passes_all_frozen_gates": false,
+      "failed_guards": [
+        "per_case_fit",
+        "heldout_point_precision",
+        "heldout_uninjected_repair_cost",
+        "heldout_control_fpr",
+        "line_recall_retention",
+        "line_precision_retention"
+      ],
+      "historical54_evaluated": false,
+      "product_default_changed": false,
+      "automatic_followup": false,
+      "scope": "Geometric point-like subset of existing512 synthetic repair images; same source-heldout set reused historically. Not real-photo or unseen-texture performance."
+    },
+    {
+      "id": "damage_type_routing_20261027",
+      "status": "completed_verified_limited_routing_gain_not_promoted",
+      "completed_date": "2026-10-27",
+      "report": "artifacts/evaluations/damage_type_routing_20261027/index.html",
+      "analysis": "artifacts/evaluations/damage_type_routing_20261027/analysis.json",
+      "decision_record": "artifacts/evaluations/damage_type_routing_20261027/decision.json",
+      "verification": "artifacts/evaluations/damage_type_routing_20261027/verification.json",
+      "interpretation": "artifacts/evaluations/damage_type_routing_20261027/interpretation.json",
+      "recipe": "artifacts/evaluations/damage_type_routing_20261027/research_recipe.json",
+      "training_updates": 0,
+      "new_neural_inference_calls": 0,
+      "downloads": 0,
+      "rule_selection_sources": 4,
+      "heldout_sources": 12,
+      "rule_candidates": 9,
+      "selected_rule": {
+        "id": "a256_r3",
+        "max_area": 256,
+        "max_aspect": 3,
+        "max_span": 32,
+        "min_fill": 0.2,
+        "min_area": 1,
+        "connectivity": 8
+      },
+      "evaluation_conditions": 660,
+      "passes_all_frozen_gates": false,
+      "point_recall": 0.41666775963006225,
+      "point_evaluable_precision": 0.543557876870326,
+      "point_mse_reduction_vs_line": 0.4607029681860153,
+      "retained_extra_point_tp_vs_union": 0.9504272990492221,
+      "line_recall": 0.8927571717887909,
+      "line_precision": 0.39728876715376166,
+      "control_fpr_reduction_vs_union": 0.08246998848873544,
+      "failed_guards": [
+        "point_precision",
+        "uninjected_repair",
+        "control_fpr",
+        "line_precision",
+        "line_repair",
+        "control_fpr_reduction_vs_union",
+        "uninjected_repair_reduction_vs_union"
+      ],
+      "historical54_evaluated": false,
+      "product_default_changed": false,
+      "automatic_followup": false
+    },
+    {
+      "id": "mixed_damage_fixed_experts_20261027",
+      "status": "completed_verified_partial_mixed_gain_not_promoted",
+      "completed_date": "2026-10-27",
+      "report": "artifacts/evaluations/mixed_damage_fixed_experts_20261027/index.html",
+      "analysis": "artifacts/evaluations/mixed_damage_fixed_experts_20261027/analysis.json",
+      "paired_analysis": "artifacts/evaluations/mixed_damage_fixed_experts_20261027/paired_analysis.json",
+      "verification": "artifacts/evaluations/mixed_damage_fixed_experts_20261027/verification.json",
+      "decision_record": "artifacts/evaluations/mixed_damage_fixed_experts_20261027/decision.json",
+      "interpretation": "artifacts/evaluations/mixed_damage_fixed_experts_20261027/interpretation.json",
+      "dataset": "artifacts/datasets/mixed_damage_diagnostic_20261027/manifest.json",
+      "training_pool_sources": 8,
+      "development_sources": 12,
+      "logical_conditions": 400,
+      "unique_inputs": 240,
+      "comparison_records": 1600,
+      "training_updates": 0,
+      "new_neural_inference_calls": 500,
+      "verification_forward_calls_included": 20,
+      "downloads": 0,
+      "new_real_annotations": 0,
+      "historical54_evaluated": false,
+      "product_default_changed": false,
+      "automatic_followup": false,
+      "mixed_source_macro": {
+        "line": {
+          "line_selection": 0.9876958003849429,
+          "spot_selection": 0.3026221715395294,
+          "precision": 0.9899929737218617,
+          "spot_mse": 3161.824128857901,
+          "outside_support_mse": 0.05290167526821531,
+          "full_mse": 35.26274579101139
+        },
+        "spot": {
+          "line_selection": 0.7153806933556653,
+          "spot_selection": 0.49872172323834535,
+          "precision": 0.6115802552485853,
+          "spot_mse": 2670.936355096395,
+          "outside_support_mse": 17.672879551043305,
+          "full_mse": 99.42866112126245
+        },
+        "union": {
+          "line_selection": 0.9935319718251724,
+          "spot_selection": 0.5645041908743186,
+          "precision": 0.6549331836551907,
+          "spot_mse": 1856.6360242086218,
+          "outside_support_mse": 16.3407828914567,
+          "full_mse": 37.51234005557166
+        },
+        "routed": {
+          "line_selection": 0.9899326279949877,
+          "spot_selection": 0.49988965002063795,
+          "precision": 0.7098428075682479,
+          "spot_mse": 2202.279427871995,
+          "outside_support_mse": 13.845153059671091,
+          "full_mse": 38.67982171641456
+        }
+      },
+      "effects": {
+        "spot": {
+          "point_recall_gain_pp": 19.609955169881594,
+          "point_mse_reduction": 0.1552546105525554,
+          "visible_mse_reduction": -1.3370750313935007,
+          "full_mse_relative_change": 1.8196517001409234,
+          "improved_point_recall_sources": 12,
+          "improved_full_mse_sources": 1
+        },
+        "union": {
+          "point_recall_gain_pp": 26.188201933478915,
+          "point_mse_reduction": 0.41279592142297084,
+          "visible_mse_reduction": 0.3824383759660752,
+          "full_mse_relative_change": 0.06379520976309516,
+          "improved_point_recall_sources": 12,
+          "improved_full_mse_sources": 8
+        },
+        "routed": {
+          "point_recall_gain_pp": 19.726747848110854,
+          "point_mse_reduction": 0.3034782017849008,
+          "visible_mse_reduction": 0.28185723398221385,
+          "full_mse_relative_change": 0.09690328557097772,
+          "improved_point_recall_sources": 12,
+          "improved_full_mse_sources": 9
+        }
+      },
+      "gates": {
+        "union": {
+          "checks": {
+            "point_recall_gain": true,
+            "line_recall_preserved": true,
+            "binary_precision": false,
+            "normal_proxy_fpr": false,
+            "visible_repair_gain": true,
+            "whole_repair_guard": false,
+            "outside_repair_guard": false
+          },
+          "all_gates_passed": false
+        },
+        "routed": {
+          "checks": {
+            "point_recall_gain": true,
+            "line_recall_preserved": true,
+            "binary_precision": false,
+            "normal_proxy_fpr": false,
+            "visible_repair_gain": true,
+            "whole_repair_guard": false,
+            "outside_repair_guard": false
+          },
+          "all_gates_passed": false
+        }
+      },
+      "scope": "Repeated-source synthetic diagnostic; no real-photo or new-blind-test claim. Strong procedural lines differ from old weak-line task."
+    },
+    {
+      "id": "native_point_coverage_pilot_20261027",
+      "status": "completed_verified_research_only_not_promoted",
+      "completed_date": "2026-10-27",
+      "report": "artifacts/evaluations/native_point_coverage_pilot_20261027/index.html",
+      "protocol": "artifacts/evaluations/native_point_coverage_pilot_20261027/protocol.json",
+      "verification": "artifacts/evaluations/native_point_coverage_pilot_20261027/verification.json",
+      "interpretation": "artifacts/evaluations/native_point_coverage_pilot_20261027/interpretation.json",
+      "decision_record": "artifacts/evaluations/native_point_coverage_pilot_20261027/decision.json",
+      "checkpoints": {
+        "control": {
+          "path": "artifacts/evaluations/native_point_coverage_pilot_20261027/control/endpoint.pt",
+          "sha256": "8cdb0c0d57fa7979217f13226f7f648e4828a46cb1205fa6a5bc9f6e6ac8ad36",
+          "parameters": 3449569,
+          "scope": "research_only_not_default",
+          "threshold": 0.39
+        },
+        "expanded": {
+          "path": "artifacts/evaluations/native_point_coverage_pilot_20261027/expanded/endpoint.pt",
+          "sha256": "e67bef138dbf4695864207a0d90a91e529e52fed4fee14dbaaf5ec4a4effef0e",
+          "parameters": 3449569,
+          "scope": "research_only_not_default",
+          "threshold": 0.39
+        }
+      },
+      "training_updates": 2560,
+      "updates_per_arm": 1280,
+      "source_counts": {
+        "control": 8,
+        "expanded": 570
+      },
+      "evaluation_sources": 12,
+      "primary_delta": 0.00584469776006491,
+      "improving_sources": 5,
+      "point_mse_reduction_vs_control": -0.1283372805635976,
+      "full_mse_change_vs_control": 0.07078579274422281,
+      "checks": {
+        "point_gain": false,
+        "improving_sources": false,
+        "matched_precision_absolute": false,
+        "matched_precision_retained": true,
+        "heldout_point_retained": false,
+        "heldout_precision": false,
+        "control_selection": true,
+        "point_repair_gain": false,
+        "full_repair_vs_control": false,
+        "full_repair_vs_frozen": true,
+        "outside_vs_control": false,
+        "outside_vs_frozen": false,
+        "old_line_precision": false,
+        "old_line_recall": true,
+        "old_line_full_repair": false
+      },
+      "all_gates_passed": false,
+      "downloads": 0,
+      "new_real_annotations": 0,
+      "historical54_pixels_read": false,
+      "product_default_changed": false,
+      "automatic_followup": false,
+      "scope": "8vs570source exposure under a common newv2soft-reference recipe, not oldsmallfit versus newdata and not an ablation of the regularizer.",
+      "one_seed_only": true,
+      "error_localization": "artifacts/evaluations/native_point_coverage_pilot_20261027/error_localization.json",
+      "retained_gain": {
+        "control_normal_proxy_selection_small": 0.01828161875406901,
+        "control_normal_proxy_selection_expanded": 2.0662943522135418e-05,
+        "warning": "No-injection improvement does not establish mixed-damage repair quality."
+      },
+      "retention_reason": "Preserve both bounded endpoints and measured benefits/failures; no automatic scaling or default replacement."
+    }
+  ],
+  "storage_maintenance": {
+    "updated_at": "2026-10-28T08:50:25.129345+00:00",
+    "last_cleanup": "artifacts/maintenance/additional_cleanup_20261028/execution.json",
+    "rejected_arm_score_files_removed": 9028,
+    "score_bytes_removed": 9020423308,
+    "fixed_sample_scores_retained": 248,
+    "all_model_weights_and_existing_results_preserved": false,
+    "future_experiment_policy": [
+      "Estimate cache growth and available disk space before each experiment.",
+      "Prefer streaming metric accumulation and fixed-source score examples; save complete score maps only when required by the planned analysis.",
+      "For rejected or superseded arms, retain weights, metrics, reports, fixed examples and reproduction inputs; document pruned caches separately without changing frozen verification records.",
+      "Deduplicated historical files share storage and are read-only. Prefer a new output directory; before modifying an existing shared path, run the registered detach helper to create an independent copy. Never clear read-only protection and overwrite a shared file directly."
+    ],
+    "historical_verification_note": "Earlier training/cleanup verification records describe the pre-cleanup state. Deleted intermediate/resume files cannot be replayed or resumed exactly. Deduplicated file contents and report references remain unchanged; inode and timestamp metadata may differ.",
+    "cleanup_history": [
+      "artifacts/maintenance/score_cache_cleanup_20261025/summary.json",
+      "artifacts\\maintenance\\experiment_storage_cleanup_20261025\\summary.json",
+      "artifacts/maintenance/large_weight_cleanup_20261028/cleanup.json",
+      "artifacts/maintenance/additional_cleanup_20261028/execution.json"
+    ],
+    "additional_rejected_resume_states_removed": 8,
+    "additional_old_unet_intermediate_checkpoints_removed": 11,
+    "deduplicated_historical_files_are_read_only": true,
+    "shared_files_registry": "artifacts\\maintenance\\experiment_storage_cleanup_20261025\\plan.json",
+    "detach_shared_file_helper": "artifacts\\maintenance\\experiment_storage_cleanup_20261025\\detach_historical_file.py",
+    "previous_storage_metadata_snapshot": "artifacts/reviews/experiment_records_audit_20261028/storage_maintenance_before.json",
+    "full_score_cache_retention_note": "No blanket full-cache guarantee. The prior 2026-10-25 list is a historical snapshot; current retention is described by cleanup manifests.",
+    "selected_trained_endpoints_preserved": true,
+    "metrics_reports_and_fixed_visual_examples_preserved": true,
+    "all_historical_result_files_preserved": false,
+    "cleanup_20261028": {
+      "deleted_files": 12575,
+      "deleted_bytes": 31861629170,
+      "retained_score_files_in_additional_cleanup": 488,
+      "retained_score_bytes_in_additional_cleanup": 477299965,
+      "manifest": "artifacts/maintenance/additional_cleanup_20261028/manifest.json.gz"
+    },
+    "replay_limits": [
+      "Full pixel-score/threshold reanalysis for pruned caches requires inference from retained weights and frozen inputs.",
+      "Historical training-input caches require regeneration.",
+      "Old OSEDiff/DiffBIR/BrushNet schemes require re-downloading removed pretrained weights using retained asset manifests.",
+      "Removed optimizer/intermediate states cannot be resumed exactly; training replay is not promised bitwise deterministic.",
+      "Historical verification records describe the state when written; read later cleanup records for current file availability."
+    ]
+  },
+  "last_completed_retrospective": {
+    "date": "2026-10-25",
+    "report": "artifacts/reviews/experiment_retrospective_20261025/report/dist/index.html",
+    "policy": "docs/experiment_retrospective_20261025.json",
+    "historical_results_modified": false
+  },
+  "last_completed_diagnostic": {
+    "id": "auto_real50_20261029",
+    "status": "completed_verified_auto_pipeline_major_damage_missed",
+    "report": "artifacts/evaluations/auto_real50_20261029/index.html",
+    "visual_review": "artifacts/evaluations/auto_real50_20261029/visual_review.json",
+    "verification": "artifacts/evaluations/auto_real50_20261029/verification.json",
+    "photos": 50,
+    "repairs": 100,
+    "detector_tiles": 352,
+    "lama_calls": 50,
+    "threshold": 0.95,
+    "checkpoint_sha256": "e67bef138dbf4695864207a0d90a91e529e52fed4fee14dbaaf5ec4a4effef0e",
+    "uses_manual_masks": false,
+    "training_updates": 0,
+    "product_default_changed": false,
+    "finding": "同50张完整原图自动检测后分别Telea/LaMa。部分孤立点改善，但大片磨损和缺失普遍未进入选区，长痕覆盖窄且断续，存在领结/纽扣/头发/字迹误改。固定0.95下49/50张选中不足整图1%，该面积不是召回率。",
+    "next_action": "以自动检测到修复的最终效果为准，优先研究大片漏检、细痕宽度不足及正常结构误选；本轮不自动启动训练或扫阈值，不再用手工掩码作为主结果。"
+  },
+  "research_priority": {
+    "status": "matched_renderer_priority_with_legacy_comparator",
+    "candidate": "artifacts/evaluations/segformer_geometry_matched_rendering_20261025/matched_s1/endpoint.pt",
+    "low_outside_change_comparator": "artifacts/evaluations/segformer_render_boundary_comparison_20261025/multi_renderer_s1/endpoint.pt",
+    "evidence": "artifacts/evaluations/segformer_legacy_renderer_development_20261025/decision.json",
+    "scope": "12开发来源、第一预定训练顺序，既有冻结阈值；不是产品默认或新的训练启动授权判定。",
+    "reason": "继续保留匹配绘制作为较稳研究基线、配对约束作为修复收益分支；新低对比长线候选保留为小幅召回收益的研究对照，不作为下一轮默认起点。",
+    "all_previous_checkpoints_retained": true,
+    "latest_mechanism_evidence": "artifacts/evaluations/segformer_targeted_weak_longline_pilot_20261026/decision.json",
+    "retained_paired_repair_candidate": "artifacts/evaluations/segformer_paired_outside_pilot_20261025/paired/endpoint.pt",
+    "retained_lowcontrast_recall_comparator": "artifacts/evaluations/segformer_targeted_weak_longline_pilot_20261026/weak/endpoint.pt",
+    "latest_point_task_evidence": "artifacts/evaluations/spot_detection_smallfit_20261027/interpretation.json",
+    "latest_routing_evidence": "artifacts/evaluations/damage_type_routing_20261027/interpretation.json",
+    "latest_mixed_evidence": "artifacts/evaluations/mixed_damage_fixed_experts_20261027/interpretation.json"
+  },
+  "last_completed_integration": {
+    "id": "segformer_a_pipeline_check_20261027",
+    "status": "completed_verified_closed_not_promoted",
+    "completed_date": "2026-10-27",
+    "scope": "Frozen original512 SegFormer + same-mask Telea/A; distinct from stopped weak-augmentation direction.",
+    "report": "artifacts/evaluations/segformer_a_pipeline_check_20261027/index.html",
+    "decision_record": "artifacts/evaluations/segformer_a_pipeline_check_20261027/decision.json",
+    "verification": "artifacts/evaluations/segformer_a_pipeline_check_20261027/verification.json",
+    "interpretation": "artifacts/evaluations/segformer_a_pipeline_check_20261027/interpretation.json",
+    "synthetic_sources": 12,
+    "synthetic_cases": 36,
+    "source_controls": 12,
+    "real_photos": 3,
+    "training_updates": 0,
+    "downloads": 0,
+    "masked_mse_reduction_fraction": -0.00032855222542838014,
+    "improving_sources": 2,
+    "passes_all_frozen_gates": false,
+    "retained_partial_gain": "A未注入区域MSE下降44.85%，但破损区未改善。",
+    "product_default_changed": false,
+    "automatic_followup": false
+  },
+  "retained_routing_recipes": [
+    {
+      "id": "damage_type_routing_20261027",
+      "recipe": "artifacts/evaluations/damage_type_routing_20261027/research_recipe.json",
+      "status": "research_comparison_only_not_default",
+      "report": "artifacts/evaluations/damage_type_routing_20261027/index.html",
+      "reason": "保留两权重分工和简单形状过滤的有限收益证据；最终线状精确率与修复保护未过，不能作为默认组合。"
+    }
+  ],
+  "last_completed_dataset": {
+    "id": "native_point_mixed_v2_20261027",
+    "status": "completed_verified_dataset_only",
+    "completed_date": "2026-10-27",
+    "report": "artifacts/datasets/native_point_mixed_v2_20261027/index.html",
+    "dataset_card": "artifacts/datasets/native_point_mixed_v2_20261027/DATASET_CARD.md",
+    "groups": "artifacts/datasets/native_point_mixed_v2_20261027/groups.json",
+    "groups_sha256": "37c2ac30d98566af9cf8ad399669f9a5da49001b866d7e45f533aeaea401d54e",
+    "train_manifest": "artifacts/datasets/native_point_mixed_v2_20261027/train_manifest.json",
+    "development_manifest": "artifacts/datasets/native_point_mixed_v2_20261027/development_manifest.json",
+    "protocol": "artifacts/datasets/native_point_mixed_v2_20261027/protocol.json",
+    "verification": "artifacts/datasets/native_point_mixed_v2_20261027/verification.json",
+    "decision_record": "artifacts/datasets/native_point_mixed_v2_20261027/decision.json",
+    "training_sources": 570,
+    "development_sources": 12,
+    "native_crops": 582,
+    "logical_conditions": 23520,
+    "train_conditions": 22800,
+    "development_conditions": 720,
+    "unique_rgb_inputs_by_role": {
+      "train": 12540,
+      "development": 384
+    },
+    "training_families": [
+      "ragged_chip",
+      "granular_flake"
+    ],
+    "heldout_family": "soft_pit",
+    "quarantined_sources": [
+      "smithsonian_ld1-1722680953733-1722680966537-0"
+    ],
+    "alternate_candidates_not_released": 571,
+    "all_backgrounds_weak_reference": true,
+    "new_real_pixel_annotations": 0,
+    "training_updates": 0,
+    "model_inference_calls": 0,
+    "downloads": 0,
+    "historical54_pixels_read": false,
+    "product_default_changed": false,
+    "new_blind_test": false,
+    "full_rgb_cache_saved": false,
+    "automatic_followup": false,
+    "decision": "保留扩大来源与点状外观的可复现数据版本；全部像素标签核验通过。真实外观代表性、检测和修复收益尚未验证，不提升模型。",
+    "future_plan_requirements": [
+      "同初始化与同更新预算比较原小样本配方和扩充配方，另明确弱参考区监督，不把normal_proxy直接作为硬正常标签。",
+      "按来源汇总匹配/留出外观、稀疏/密集、单类/混合；控制未注入区误改与原线状能力退步。",
+      "保持先检测再固定修复，真值不进入测试权重选择；历史12是开发，54是回归。",
+      "不以逻辑条件量、重复轮次或标签正确性代替独立照片数、真实代表性或模型提升。"
+    ]
+  },
+  "latest_data_scope_review": "artifacts/reviews/mixed_data_scope_review_20261027/review.json",
+  "record_handoff_audit": "artifacts/reviews/experiment_records_audit_20261028/audit.json",
+  "latest_workpoint_diagnostic": {
+    "id": "native_point_workpoints_20261029",
+    "status": "completed_verified_partial_repair_gain_no_qualified_workpoint",
+    "completed_date": "2026-10-29",
+    "report": "artifacts\\evaluations\\native_point_workpoints_20261029\\review.html",
+    "decision_record": "artifacts\\evaluations\\native_point_workpoints_20261029\\interpretation.json",
+    "verification": "artifacts\\evaluations\\native_point_workpoints_20261029\\delivery_verification.json",
+    "training_updates": 0,
+    "model_inference_calls": 1584,
+    "repair_records": 13140,
+    "product_default_changed": false,
+    "next_action": "Close the bounded threshold check; retain curves and partial gains. No automatic extra sweep or training.",
+    "limitations": [
+      "Twelve historical development sources, not a new blind test.",
+      "Five discrete thresholds do not rule out every intermediate threshold.",
+      "Single-model curves only: newly thresholded unions were not evaluated. No conclusion that all routing or union recipes fail.",
+      "Failure of joint gates does not prove architecture or data are incapable; no automatic justification for a refinement head.",
+      "Fallback .39 in selection.json is not a recommended or passing threshold. Zero fallback improvements in decision.json do not erase other thresholds partial benefits."
+    ]
+  },
+  "repair_first_priority": {
+    "candidates": [
+      "expanded@0.8",
+      "expanded@0.95"
+    ],
+    "status": "completed_not_qualified_for_promotion",
+    "evidence": "artifacts/evaluations/local_abrasion_pilot_20261029_verified/decision.json",
+    "product_default_changed": false,
+    "preferred_research_comparator": "expanded@0.95",
+    "reason": "本轮局部纹理磨损小试未获得可用的修复提升。新组增加了合成磨损的检出，但主阈值0.95下纯磨损整图误差由1.4122升至3.3335，且三张真实照片未见明确整体改善；用户指出的左侧大面积破损仍然存在。保留实验与模型，不替换现有方案。",
+    "preferred_research_comparator_scope": "expanded@0.95 retained only as low-edit comparator; not a solution to real dense abrasion.",
+    "next_action": "停止沿本轮配方扩大训练或继续扫阈值。保留合成检出改善作为诊断证据，但下一步应先复查已有修复器实验，针对密集半透明磨损设计能保留底层纹理的小范围修复对照，再决定是否训练；不能直接把检测区域扩大后交给当前填补方法。真实外观差异与填补损伤纹理是两个尚未解决的问题。当前结果不证明所有修复器都无效，也不构成新一轮训练的自动启动条件。"
+  },
+  "latest_repair_first_pilot": {
+    "id": "local_abrasion_pilot_20261029_verified",
+    "status": "completed_not_qualified_for_promotion",
+    "completed_date": "2026-10-29",
+    "report": "artifacts/evaluations/local_abrasion_pilot_20261029_verified/index.html",
+    "decision_record": "artifacts/evaluations/local_abrasion_pilot_20261029_verified/decision.json",
+    "verification": "artifacts/evaluations/local_abrasion_pilot_20261029_verified/verification.json",
+    "training_updates": 1280,
+    "extra_failed_attempt_updates": 320,
+    "reused_control_updates": 1280,
+    "product_default_changed": false,
+    "retained_checkpoint": "artifacts/evaluations/local_abrasion_pilot_20261029_verified/abrasion/endpoint.pt",
+    "checkpoint_sha256": "355a95d33d0084137fc34d5b8939d6b253e7c9c785857021011350089503a0bb"
+  },
+  "latest_real50_repair_review": {
+    "id": "diverse_real50_20261029",
+    "status": "completed_partial_visual_gains_mask_coverage_limits_not_production_ready",
+    "report": "artifacts/evaluations/diverse_real50_20261029/index.html",
+    "visual_review": "artifacts/evaluations/diverse_real50_20261029/visual_review.json",
+    "verification": "artifacts/evaluations/diverse_real50_20261029/verification.json",
+    "photos": 50,
+    "repairs": 100,
+    "model_calls": 50,
+    "training_updates": 0,
+    "product_default_changed": false,
+    "finding": "50张真实照片同手工局部选区比较Telea/LaMa。LaMa多处大片背景和衣料少涂抹，但严重缺失人脸没有可靠恢复；较多细划痕选区错位或漏选，不能计算修复成功率。全部50张已逐张目视并保留。",
+    "next_action": "优先纠正长裂痕及破损边缘选区；分开验证细痕、大片纹理和结构缺失。当前不提升默认，不自动扩大训练或参数搜索。"
+  },
+  "latest_auto_real50_repair_review": {
+    "id": "auto_real50_20261029",
+    "status": "completed_verified_auto_pipeline_major_damage_missed",
+    "report": "artifacts/evaluations/auto_real50_20261029/index.html",
+    "visual_review": "artifacts/evaluations/auto_real50_20261029/visual_review.json",
+    "verification": "artifacts/evaluations/auto_real50_20261029/verification.json",
+    "photos": 50,
+    "repairs": 100,
+    "detector_tiles": 352,
+    "lama_calls": 50,
+    "threshold": 0.95,
+    "checkpoint_sha256": "e67bef138dbf4695864207a0d90a91e529e52fed4fee14dbaaf5ec4a4effef0e",
+    "uses_manual_masks": false,
+    "training_updates": 0,
+    "product_default_changed": false,
+    "finding": "同50张完整原图自动检测后分别Telea/LaMa。部分孤立点改善，但大片磨损和缺失普遍未进入选区，长痕覆盖窄且断续，存在领结/纽扣/头发/字迹误改。固定0.95下49/50张选中不足整图1%，该面积不是召回率。",
+    "next_action": "以自动检测到修复的最终效果为准，优先研究大片漏检、细痕宽度不足及正常结构误选；本轮不自动启动训练或扫阈值，不再用手工掩码作为主结果。"
+  },
+  "latest_real_crack_retention_decision": {
+    "id": "normal_texture_pilot_20261102",
+    "status": "retained_for_real_crack_recall_followup",
+    "decision_date": "2026-11-02",
+    "user_priority": "保留右侧划痕补检能力；优先避免人脸误改，适度容忍非人脸误检；继续完善其他破损类型。",
+    "preferred_followup_arm": "control",
+    "reason": "Both arms visually improve R02 right crack; control has less false selection on the small heldout clean set. Keep hard arm as comparator, not discarded.",
+    "candidates": {
+      "control": {
+        "checkpoint": "artifacts/evaluations/normal_texture_pilot_20261102/control/endpoint.pt",
+        "checkpoint_sha256": "24747c80c3c2991d62d6348d2b63f644dd13ce3a086349df0dd058d894c82590",
+        "config": "artifacts/evaluations/normal_texture_pilot_20261102/control/detector.json"
+      },
+      "hard": {
+        "checkpoint": "artifacts/evaluations/normal_texture_pilot_20261102/hard/endpoint.pt",
+        "checkpoint_sha256": "df7d8c152969399ebdfd5b23843ddbedd0ad02412f50d603a1fe9ef03cf8ec84",
+        "config": "artifacts/evaluations/normal_texture_pilot_20261102/hard/detector.json"
+      }
+    },
+    "threshold": 0.1,
+    "production_default_changed": false,
+    "face_safety_validated": false,
+    "restoration_benefit_validated": false,
+    "next_priority": [
+      "verify actual repair of R02 right crack and face preservation",
+      "improve abrasion and peeling/missing-area coverage while retaining thin-crack recall"
+    ],
+    "historical_metrics_unchanged": true
+  },
+  "latest_repair_and_large_damage_pilot": {
+    "date": "2026-11-02",
+    "R02_repair": "artifacts/evaluations/R02_candidate_repair_20261102/index.html",
+    "preferred_R02_repair_candidate": "normal_texture_pilot_20261102/hard",
+    "large_damage_candidate": "artifacts/evaluations/large_damage_mixed_pilot_20261102/hard/endpoint.pt",
+    "large_damage_checkpoint_sha256": "5b61af30aabf9e9fa3edca834d31afc2867680bdf1c9c5434457501a5378d8af",
+    "R19_repair": "artifacts/evaluations/R19_large_damage_repair_20261102/index.html",
+    "status": "retained_partial_improvement_not_default",
+    "remaining": "R02 residual line; R14 abrasion and R21 peeling largely missed; broad model false selections increased"
+  },
+  "open_repair_issues_20261102": [
+    {
+      "id": "repair_residual_cracks_and_seams",
+      "status": "open",
+      "examples": [
+        "R02 right dark crack: interrupted remnants after repair",
+        "R19 white tear: residual white patches and seams"
+      ],
+      "artifacts": [
+        "artifacts/evaluations/R02_candidate_repair_20261102",
+        "artifacts/evaluations/R19_large_damage_repair_20261102"
+      ],
+      "requirement": "Keep as unresolved regression cases; do not equate detection improvement with complete restoration."
+    },
+    {
+      "id": "large_abrasion_peeling_coverage",
+      "status": "in_progress",
+      "examples": [
+        "R14 left abrasion",
+        "R21 white patch and bottom peeling"
+      ],
+      "requirement": "Improve sample appearance and complete visible-support supervision; automatic masks only."
+    }
+  ],
+  "latest_wear_realism_pilot": {
+    "date": "2026-11-02",
+    "directory": "artifacts/evaluations/organic_wear_pilot_20261102",
+    "status": "rejected_do_not_reuse_as_candidate_or_training_start",
+    "issues_still_open": [
+      "repair_residual_cracks_and_seams",
+      "large_abrasion_peeling_coverage"
+    ],
+    "reason": "Synthetic coverage improves, real target wear still missed and face false selections regress.",
+    "next": "Validate real-like wear appearance before more fine-tuning; improve background diversity and retain previous crack candidate.",
+    "user_correction": "R14真实破损形态与合成大片斑块差距过大；淘汰本轮，先以真实细擦痕/碎片剥蚀形态改样本。"
+  },
+  "latest_scuff_training_trial": {
+    "date": "2026-11-02",
+    "directory": "artifacts/evaluations/r14_scuff_training_20261102",
+    "status": "completed_partial_recall_gain_not_promoted",
+    "repair_gallery": "artifacts/evaluations/R14_scuff_repair_20261102/index.html",
+    "next": "Retain previous production/research preference; reduce face false positives and improve thick flake support before further adoption."
+  },
+  "latest_thick_white_trial": {
+    "directory": "artifacts/evaluations/thick_white_flake_pilot_20261102",
+    "status": "completed_no_material_real_thick_white_gain_not_promoted",
+    "key_evidence": "Pretraining baseline already98.65% on current synthetic white flakes, yet real thick patches missed.",
+    "next": "Compare real and synthetic patch morphology/texture at matched native scale before further training; keep all prior residual/seam issues open."
+  },
+  "hand_face_protection_priority": {
+    "date": "2026-11-02",
+    "priority": "脸部、手部均为重点误改检查项；不能以非人脸误检可容忍为由放行手部误修。",
+    "failure_reference": "artifacts/evaluations/hand_regression_audit_20261102",
+    "observed": "R02两只浅色手在scuff后大片误选，厚白斑阶段未纠正。",
+    "hypotheses_not_proven": [
+      "浅色纹理捷径",
+      "样本集中左侧导致的位置偏差",
+      "背景种类和正常结构约束不足"
+    ],
+    "constraint": "展示框不参与训练、不修改真实自动掩码。"
+  },
+  "latest_hand_protection_trial": {
+    "directory": "artifacts/evaluations/normal_constraint_pilot_20261102",
+    "status": "completed_failed_hand_preservation_not_promoted",
+    "hand_gallery": "artifacts/evaluations/R02_normal_constraint_repair_20261102/index.html",
+    "next": "Do not promote damaged-hand candidates. Need independent reliable hand/face normal examples and spatially diverse damage placement before another training pilot; include true damage across hands to avoid blanket exclusion."
+  },
+  "latest_official_pretrained_baseline": {
+    "date": "2026-11-02",
+    "directory": "artifacts/evaluations/official_bopbtl_real50_20261102",
+    "status": "completed_reference_only_not_promoted",
+    "training_paused": "Ad hoc few-background synthetic finetunes paused.",
+    "open_issues": [
+      "residual_cracks_and_seams",
+      "large_abrasion_peeling_coverage",
+      "hand_and_normal_object_false_edits"
+    ],
+    "next": [
+      "Keep official default as frozen long-scratch baseline; pause ad hoc synthetic finetuning.",
+      "Controlled global-resolution comparison can distinguish coarse localization from model coverage on residual cracks; label modified inference separately.",
+      "Acquire and verify real damage-mask data with source-level train/validation separation before patch/wear training. Existing detector masks cannot be treated as real GT.",
+      "Continue testing hands, faces, jewelry, clothes and real damage crossing those structures; no blanket face/hand exclusion."
+    ]
+  },
+  "latest_other_detector_comparison": {
+    "date": "2026-11-02",
+    "directory": "artifacts/evaluations/other_detectors_real50_20261102",
+    "status": "completed_no_candidate_promoted",
+    "models": [
+      "unetpp_r18",
+      "deeplabv3p_mobile",
+      "hrnet_w18"
+    ],
+    "photos": 50,
+    "repair_outputs": 108,
+    "default_changed": false,
+    "conclusion": "No tested checkpoint is an adequate broad-damage detector or safe default replacement. This is about these weights/operating points, not proof these architectures cannot work.",
+    "next": "Prioritize independent real damage supervision and normal structures over further architecture-only swaps on the same synthetic regime; keep Microsoft as an external reference, not ground truth."
+  },
+  "latest_expanded_full_pipeline": {
+    "date": "2026-11-02",
+    "status": "completed_no_default_change",
+    "directory": "artifacts/evaluations/expanded_real150_20261102",
+    "photos": 150,
+    "repair_outputs": 300,
+    "content_counts": {
+      "architecture": 37,
+      "group_portrait": 29,
+      "indoor_scene": 23,
+      "outdoor_scene": 30,
+      "single_portrait": 31
+    },
+    "class_counts": {
+      "damaged_obvious": 120,
+      "clean_near": 30
+    },
+    "default_changed": false,
+    "manual_masks": false,
+    "independent_blind_test": false,
+    "visual_review": "150 overview thumbnails plus selected comparisons/details",
+    "conclusion": "Pipeline completed, but mixed omission and false edits persist across photos. No default promotion; no repair success rate claimed."
+  },
+  "latest_own_model_full_pipeline": {
+    "directory": "artifacts/evaluations/expanded_real150_own_A_20261102",
+    "photos": 150,
+    "own_model_outputs": 150,
+    "checkpoint": {
+      "path": "models/checkpoints/telea_residual_pilot_20261018/A/final/head.pt",
+      "sha256": "cf6dd160a33ca1232304a12d13c2fa110a0c2971319a21a1942e2350b0d596d0",
+      "arm": "A",
+      "training_seed": 42,
+      "training_updates": 1500
+    },
+    "manual_masks": false,
+    "default_changed": false,
+    "all_outside_mask_unchanged": true,
+    "visual_review": "Selected comparisons/details E002,E012,E034,E047,E068,E102,E122,E135; E047 display-only hand crop; E031-E040 overview. Not all150 visually inspected this run.",
+    "verification": "passed; verification.json"
+  },
+  "latest_additional_own_model_batch": {
+    "photos": 200,
+    "own_model_repairs": 200,
+    "default_changed": false,
+    "manual_masks": false,
+    "visual_review": "Full comparisons P015,P027,P033,P048,P095,P101 and P048 detail. Selected output review only; no full200 visual certification.",
+    "directory": "artifacts/evaluations/more200_own_A_20261102",
+    "content_counts": {
+      "architecture": 48,
+      "group_portrait": 22,
+      "outdoor_scene": 71,
+      "single_portrait": 59
+    },
+    "verification": "passed",
+    "cumulative_own_A_photos_this_expansion": 500,
+    "independent_blind_test": false
+  },
+  "latest_history_audit": {
+    "date": "2026-11-03",
+    "decision": "artifacts/evaluations/restoration_history_audit_20261103/decision.json",
+    "report": "artifacts/evaluations/restoration_history_audit_20261103/index.html",
+    "status": "completed_no_new_experiment",
+    "next_priority": "Consolidate trustworthy scratch/crack supervision and source roles before any new training. Preserve full visible width, branch/junction and contrast variation, and distinguish real normal structures from unknown original damage. Audit available labels first; do not create assistant repair masks or infer clean ground truth from detector outputs.",
+    "historical_fields_preserved": true
+  },
+  "active_retention_decision": "docs/current_retained_scheme.json",
+  "historical_checkpoint_paths_may_be_deleted": true,
+  "historical_iteration_candidate_before_cleanup": {
+    "id": "segformer_original_pixel_crops_original512_20261024",
+    "status": "retained_synthetic_baseline_and_common_start",
+    "use_as_next_training_start": true,
+    "checkpoint": "artifacts/evaluations/segformer_original_pixel_crops_20261024/original512/endpoint.pt",
+    "checkpoint_sha256": "c82feb808e68c00056186ecc40fcb8f9c143f0d400543ff1244a0c1d15dcb642",
+    "detector_config": "artifacts/evaluations/segformer_original_pixel_crops_20261024/original512_research_detector.json",
+    "detector_config_sha256": "79925198382957bf27af308d4e50b482cde78461f94a9c71bdd7b01168d69880",
+    "reported_threshold": 0.39,
+    "report": "artifacts/evaluations/segformer_original_pixel_crops_20261024/index.html",
+    "reason": "保留原生端点为可复现共同初始化和R0能力基准；R1/R2跨绘制研究优先改进匹配多绘制，旧版保留为低误改对照。尚无单一模型在三个任务全面占优。"
+  }
+}

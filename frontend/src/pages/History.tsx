@@ -1,12 +1,68 @@
-import { useState } from "react";
-import { useAppStore } from "@/store/useAppStore";
+import { useEffect, useState } from "react";
+import { useAppStore, type RestoreMode, type TaskInfo as AppTaskInfo, type TaskStatus } from "@/store/useAppStore";
 import TaskCard from "@/components/TaskCard/TaskCard";
 import { Search, Trash2, Inbox } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import { api, type TaskInfo as ApiTaskInfo } from "@/utils/api";
+
+function toAppTask(task: ApiTaskInfo): AppTaskInfo {
+  const mode: RestoreMode = ["quick", "fine", "enhance_only"].includes(task.mode)
+    ? (task.mode as RestoreMode)
+    : "quick";
+  const status: TaskStatus = ["idle", "uploading", "pending", "detecting", "processing", "completed", "error"].includes(task.status)
+    ? (task.status as TaskStatus)
+    : "error";
+  return {
+    id: task.id,
+    filename: task.filename,
+    originalUrl: task.original_url,
+    restoredUrl: task.restored_url || task.result_url,
+    maskUrl: task.mask_url,
+    stage1Url: task.stage1_url,
+    mode,
+    status,
+    progress: task.progress ?? 0,
+    createdAt: task.created_at,
+    params: {
+      mode,
+      mildEnhancement: task.params?.mildEnhancement ?? true,
+      strength: task.params?.strength ?? 0.35,
+      guidanceScale: task.params?.guidanceScale ?? 7.5,
+      steps: task.params?.steps ?? 25,
+      seed: task.params?.seed ?? 42,
+      blendFactor: task.params?.blendFactor ?? 0.8,
+    },
+    width: task.width,
+    height: task.height,
+    fileSize: task.file_size,
+  };
+}
 
 export default function History() {
-  const { history, clearHistory } = useAppStore();
+  const { history, clearHistory, setHistory } = useAppStore();
   const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    api.getHistory()
+      .then(({ tasks }) => {
+        if (active) setHistory(tasks.map(toAppTask));
+      })
+      .catch((error) => console.error("Load history error:", error));
+    return () => {
+      active = false;
+    };
+  }, [setHistory]);
+
+  const handleClear = async () => {
+    const results = await Promise.allSettled(history.map((task) => api.deleteHistory(task.id)));
+    if (results.every((result) => result.status === "fulfilled")) {
+      clearHistory();
+    } else {
+      const { tasks } = await api.getHistory();
+      setHistory(tasks.map(toAppTask));
+    }
+  };
 
   const filtered = history.filter((t) =>
     t.filename.toLowerCase().includes(search.toLowerCase())
@@ -25,7 +81,7 @@ export default function History() {
         </div>
         {history.length > 0 && (
           <button
-            onClick={clearHistory}
+            onClick={handleClear}
             className="flex items-center gap-1.5 rounded-lg border border-dark-600 bg-dark-800 px-3 py-2 text-xs font-medium text-ivory-dim transition-colors hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-400"
           >
             <Trash2 className="h-3.5 w-3.5" />

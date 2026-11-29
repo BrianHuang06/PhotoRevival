@@ -11,6 +11,7 @@ import {
   Loader,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { api } from "@/utils/api";
 
 const modeIcons = {
   quick: Zap,
@@ -20,13 +21,14 @@ const modeIcons = {
 
 const modeLabels = {
   quick: "快速修复",
-  fine: "精细修复",
+  fine: "自定义修复",
   enhance_only: "仅增强",
 };
 
 const statusConfig = {
   idle: { icon: Clock, color: "text-ivory-dim", label: "等待中" },
   uploading: { icon: Loader, color: "text-blue-400", label: "上传中" },
+  pending: { icon: Clock, color: "text-amber-accent", label: "等待中" },
   detecting: { icon: Loader, color: "text-purple-400", label: "检测中" },
   processing: { icon: Loader, color: "text-amber-accent", label: "修复中" },
   completed: { icon: CheckCircle, color: "text-emerald-400", label: "已完成" },
@@ -48,6 +50,15 @@ export default function TaskCard({ task }: TaskCardProps) {
     a.href = task.restoredUrl;
     a.download = `restored_${task.filename}`;
     a.click();
+  };
+
+  const handleDelete = async () => {
+    try {
+      await api.deleteHistory(task.id);
+      removeFromHistory(task.id);
+    } catch (error) {
+      console.error("Delete history error:", error);
+    }
   };
 
   const timeStr = new Date(task.createdAt).toLocaleString("zh-CN", {
@@ -114,7 +125,7 @@ export default function TaskCard({ task }: TaskCardProps) {
               </button>
             )}
             <button
-              onClick={() => removeFromHistory(task.id)}
+              onClick={handleDelete}
               className="rounded-md p-1.5 text-ivory-dim transition-colors hover:bg-dark-600 hover:text-red-400"
               title="删除"
             >

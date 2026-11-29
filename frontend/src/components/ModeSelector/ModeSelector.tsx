@@ -15,14 +15,14 @@ const modes: {
   },
   {
     value: "fine",
-    label: "精细修复",
-    desc: "自定义参数，精细控制",
+    label: "自定义修复",
+    desc: "调整增强开关与效果比例",
     icon: SlidersHorizontal,
   },
   {
     value: "enhance_only",
     label: "仅增强",
-    desc: "SwinIR 超分辨率增强",
+    desc: "温和调整亮度与反差",
     icon: Sparkles,
   },
 ];

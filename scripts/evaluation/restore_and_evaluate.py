@@ -108,14 +108,16 @@ def generate_damage_mask(damaged_img, target_size=(512, 512)):
 
 
 def compute_niqe(img_arr):
+    """Return a genuine NIQE value and availability reason; never invent a substitute."""
     try:
         from piq import niqe
         tensor = torch.from_numpy(img_arr).permute(2, 0, 1).unsqueeze(0).float() / 255.0
         score = niqe(tensor).item()
-        return score
-    except:
-        gray = cv2.cvtColor(img_arr, cv2.COLOR_RGB2GRAY)
-        return max(0, 20 - gray.std() * 0.5)
+        if not np.isfinite(score):
+            return None, "NIQE returned a nonfinite value"
+        return float(score), None
+    except Exception as error:
+        return None, f"NIQE unavailable: {type(error).__name__}: {error}"
 
 
 def compute_sharpness(img_arr):
@@ -244,7 +246,7 @@ def main():
             metrics["contrast_before"] = compute_contrast(damaged_arr)
             metrics["color_before"] = compute_color_quality(damaged_arr)
             metrics["snr_before"] = compute_snr(damaged_arr)
-            metrics["niqe_before"] = compute_niqe(damaged_arr)
+            metrics["niqe_before"], metrics["niqe_before_unavailable_reason"] = compute_niqe(damaged_arr)
             
             restored, corrected, mask = restore_image(pipe, damaged_img, strength=0.4, face_blend=0.7)
             restored_arr = np.array(restored)
@@ -253,13 +255,16 @@ def main():
             metrics["contrast_after"] = compute_contrast(restored_arr)
             metrics["color_after"] = compute_color_quality(restored_arr)
             metrics["snr_after"] = compute_snr(restored_arr)
-            metrics["niqe_after"] = compute_niqe(restored_arr)
+            metrics["niqe_after"], metrics["niqe_after_unavailable_reason"] = compute_niqe(restored_arr)
             
             metrics["sharpness_change"] = metrics["sharpness_after"] - metrics["sharpness_before"]
             metrics["contrast_change"] = metrics["contrast_after"] - metrics["contrast_before"]
             metrics["color_change"] = metrics["color_after"] - metrics["color_before"]
             metrics["snr_change"] = metrics["snr_after"] - metrics["snr_before"]
-            metrics["niqe_change"] = metrics["niqe_after"] - metrics["niqe_before"]
+            metrics["niqe_change"] = (
+                metrics["niqe_after"] - metrics["niqe_before"]
+                if metrics["niqe_before"] is not None and metrics["niqe_after"] is not None else None
+            )
             
             clean_match = fname.replace("_dmg_", "_")
             has_pair = False
@@ -297,8 +302,9 @@ def main():
             all_metrics["color_after"].append(metrics["color_after"])
             all_metrics["snr_before"].append(metrics["snr_before"])
             all_metrics["snr_after"].append(metrics["snr_after"])
-            all_metrics["niqe_before"].append(metrics["niqe_before"])
-            all_metrics["niqe_after"].append(metrics["niqe_after"])
+            if metrics["niqe_before"] is not None and metrics["niqe_after"] is not None:
+                all_metrics["niqe_before"].append(metrics["niqe_before"])
+                all_metrics["niqe_after"].append(metrics["niqe_after"])
             
             results.append(metrics)
             
@@ -328,8 +334,9 @@ def main():
         avg_color_after = np.mean(all_metrics["color_after"])
         avg_snr_before = np.mean(all_metrics["snr_before"])
         avg_snr_after = np.mean(all_metrics["snr_after"])
-        avg_niqe_before = np.mean(all_metrics["niqe_before"])
-        avg_niqe_after = np.mean(all_metrics["niqe_after"])
+        avg_niqe_before = float(np.mean(all_metrics["niqe_before"])) if all_metrics["niqe_before"] else None
+        avg_niqe_after = float(np.mean(all_metrics["niqe_after"])) if all_metrics["niqe_after"] else None
+        avg_niqe_change = avg_niqe_after - avg_niqe_before if avg_niqe_before is not None else None
         
         sharp_improved = sum(1 for r in results if r.get("sharpness_change", 0) > 0) / n * 100
         contrast_improved = sum(1 for r in results if r.get("contrast_change", 0) > 0) / n * 100
@@ -341,7 +348,10 @@ def main():
         log(f"Contrast:   {avg_contrast_before:.1f} -> {avg_contrast_after:.1f} ({avg_contrast_after - avg_contrast_before:+.1f}) [{contrast_improved:.0f}% improved]")
         log(f"Color:      {avg_color_before:.1f} -> {avg_color_after:.1f} ({avg_color_after - avg_color_before:+.1f})")
         log(f"SNR:        {avg_snr_before:.1f} -> {avg_snr_after:.1f} ({avg_snr_after - avg_snr_before:+.1f}) [{snr_improved:.0f}% improved]")
-        log(f"NIQE:       {avg_niqe_before:.1f} -> {avg_niqe_after:.1f} ({avg_niqe_after - avg_niqe_before:+.1f}) [lower=better]")
+        if avg_niqe_before is not None:
+            log(f"NIQE:       {avg_niqe_before:.1f} -> {avg_niqe_after:.1f} ({avg_niqe_change:+.1f}) [lower=better]")
+        else:
+            log("NIQE: unavailable; see per-image reasons (no proxy score substituted)")
         
         report = {
             "timestamp": datetime.now().isoformat(),
@@ -353,7 +363,8 @@ def main():
                 "contrast": {"before": avg_contrast_before, "after": avg_contrast_after, "change": avg_contrast_after - avg_contrast_before},
                 "color": {"before": avg_color_before, "after": avg_color_after, "change": avg_color_after - avg_color_before},
                 "snr": {"before": avg_snr_before, "after": avg_snr_after, "change": avg_snr_after - avg_snr_before},
-                "niqe": {"before": avg_niqe_before, "after": avg_niqe_after, "change": avg_niqe_after - avg_niqe_before},
+                "niqe": {"before": avg_niqe_before, "after": avg_niqe_after, "change": avg_niqe_change,
+                         "available_pairs": len(all_metrics["niqe_before"]), "unavailable_pairs": n - len(all_metrics["niqe_before"])},
             },
             "improvement_rate": {
                 "sharpness": sharp_improved,

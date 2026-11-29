@@ -1,0 +1,14 @@
+{
+  "root": "D:/PhotoRevivalData",
+  "datasets": "D:/PhotoRevivalData/datasets",
+  "models": "D:/PhotoRevivalData/models",
+  "downloads": "D:/PhotoRevivalData/downloads",
+  "environment_setup": "scripts/use_d_drive.ps1",
+  "policy": "Future downloads must explicitly use these destinations and dot-source the setup in their PowerShell process before starting Python. Existing C-drive assets stay in place. This does not automatically redirect hardcoded paths in existing scripts.",
+  "dataset_overrides": {
+    "artefact": {
+      "root": "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\data\\datasets\\artefact",
+      "reason": "User explicitly requested C drive on 2026-11-03"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-03",
+  "status": "cleanup_complete_and_current_web_pipeline_verified",
+  "scheme": "hard010 -> Telea(max1024,radius3) -> A(native512,halo64,core384), optional mild Lab/CLAHE enhancement",
+  "detector_config": "artifacts/evaluations/normal_texture_pilot_20261102/hard/detector.json",
+  "repair_checkpoint": "models/checkpoints/telea_residual_pilot_20261018/A/final/head.pt",
+  "runtime": "src/photo_revival/current_restoration.py",
+  "api": "src/photo_revival/api/server.py",
+  "basis": [
+    "R02 actual repair review favors hard for right-crack removal over control, with remaining defects.",
+    "Recent own-model galleries use hard+A; user accepted mild enhancement.",
+    "Organic wear, thick white flakes, normal constraints and alternate detector trials did not justify replacing current workflow."
+  ],
+  "limits": [
+    "Not a statistically established global winner.",
+    "A is retained for the user requested own-model workflow; old automatic-mask tests did not establish universal gain over Telea.",
+    "Remaining cracks, heavy damage and normal-structure false edits remain unsolved."
+  ],
+  "supersedes_previous_checkpoint_retention_policies": true,
+  "cleanup_manifest": "artifacts/maintenance/current_scheme_cleanup_20261103/deletion_manifest.json",
+  "historical_evidence": "artifacts/evaluations/restoration_history_audit_20261103/decision.json",
+  "deleted_files": 235053,
+  "deleted_bytes": 112935618406,
+  "verification": {
+    "api_contract_tests": 13,
+    "frontend_build": "passed",
+    "full_photo_exact_matches": 3,
+    "offline_after_deletion": true,
+    "real_flask_upload_preview_restore": "passed",
+    "protected_assets": 5591,
+    "remaining_weight_files": 2
+  }
+}

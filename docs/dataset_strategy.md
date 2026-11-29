@@ -1,8 +1,16 @@
 # 数据集质量分析与建设方案
 
-## 1. 当前训练数据
+## 2026-11-10数据状态补充
 
-当前统一训练入口默认使用：
+下文146对数据是早期审计快照，不是近期SDXL训练集。近期原版复现使用 `data/work/markedimages_v1/releases/texture_v3_512/manifest.csv` 的571训练来源、1713对合成样本；RealVisXL配方对照另外加入571份原样对，两组各2284样本，仍只有571独立来源。
+
+这些目标为assistant_visual筛选的near-clean图，不等于无损金标准。RealVisXL改进组有410/1713份受损样本的自动选区未命中新增破损，不能为选区内去痕提供监督；原样目标可能仍含旧伤。三类条件混合采样、裁块尺度与不确定旧伤排除只是下一步提案，尚未形成新release，现有数据不覆盖。详见[最新总结与证据](progress_summary_20261110.md)。
+
+原60张真实照片和6来源24张诊断已反复使用，只作回归。3张大缺损诊断中的助手补画区域不加入训练、不当作可靠真实破损标签。
+
+## 1. 早期训练数据审计（历史快照）
+
+当时审计的训练数据位于：
 
 ```text
 data/datasets/archive/03_Synthetic_Dataset/
@@ -46,6 +54,36 @@ data/datasets/archive/03_Synthetic_Dataset/
 7. **评估集过小。** 当前仅取 6 张合成图评估，而且与训练集来自同一生成方式，指标容易乐观。
 
 综合评价：**5/10（流程验证可用，正式训练不足）**。当前最优先的问题依次是掩码、目标图质量、样本规模和真实测试集。
+
+### 已生成的清洗版本（2026-09-07）
+
+旧数据已按完整配对视觉审查和自动规则生成一份非破坏性清洗版本：
+
+```text
+data/work/legacy_synthetic_clean_v1/
+├── train/          72 对
+├── validation/      9 对
+├── test/            9 对
+├── manifest.csv
+├── rejected.csv
+├── cleaning_report.json
+├── files_sha256.json
+├── DATASET_CARD.md
+└── review/          接受与剔除样本的完整配对拼图
+```
+
+原始 146 对中保留 90 对、剔除 56 对。剔除项包括 43 张短边不足 256 的目标图、2 张重复目标图，以及水印、严重模糊或像素化、拼图、主体遮挡和明显翻拍相框等人工确认问题；同一样本命中多个原因时会同时记录。保留样本中有 46 张短边位于 256–511，已在 manifest 中标记为 `short_side_below_512`，因此这份版本适合 256 分辨率旧基线，不等同于正式的 512 高质量数据集。
+
+**2026-09-15 更新：** 按用户要求，将 15 对彩色照片成对移出 `legacy_synthetic_clean_v1`，当前剩余 **75 对（train 63 / validation 6 / test 6）**。移出的原文件保存在 `data/work/legacy_synthetic_color_excluded_20260915/`，未转灰度或删除，保留样本的像素和原划分不变。当前 manifest、报告、预览拼图及文件哈希已经同步更新；上方 90 对为首次清洗时的历史数量。颜色按目标照片内容判断，黑白及整体单色调老照片保留，退化输入的彩色噪声保持原样。逐图选择与核验见 `artifacts/dataset_audits/legacy_synthetic_color_20260915/`。
+
+清洗过程没有覆盖或删除原图，发布文件与源文件逐一进行 SHA-256 校验。旧 BOPBTL 预测掩码全部排除，`mask_path` 留空；任务标记为 `global_restoration`。由于原数据仍然没有来源和授权记录，本版本只能用于内部实验，不能公开发布，也不能直接作为当前局部掩码 LoRA 的 `--manifest` 输入。
+
+可复现清洗入口：
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.data.clean_legacy_synthetic_dataset `
+  --output-root data/work/legacy_synthetic_clean_v2
+```
 
 ## 2. 下一版数据集目标
 

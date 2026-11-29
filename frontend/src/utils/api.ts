@@ -5,6 +5,7 @@ export interface TaskInfo {
   filename: string;
   original_url: string;
   restored_url?: string;
+  result_url?: string;
   mask_url?: string;
   stage1_url?: string;
   mode: string;
@@ -20,6 +21,7 @@ export interface TaskInfo {
 
 export interface RestoreParams {
   mode: string;
+  mildEnhancement: boolean;
   strength: number;
   guidanceScale: number;
   steps: number;

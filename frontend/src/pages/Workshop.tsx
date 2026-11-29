@@ -21,7 +21,6 @@ export default function Workshop() {
   const {
     currentTask,
     params,
-    setParams,
     setCurrentTask,
     updateTaskStatus,
     setRestoredResult,
@@ -29,13 +28,14 @@ export default function Workshop() {
 
   const [showMask, setShowMask] = useState(false);
   const [maskUrl, setMaskUrl] = useState<string | null>(null);
-  const { startRestore, stopPolling } = useRestore();
+  const { startRestore } = useRestore();
 
   const handleRestore = useCallback(() => {
     if (!currentTask) return;
 
     const restoreParams: RestoreParams = {
       mode: params.mode,
+      mildEnhancement: params.mildEnhancement,
       strength: params.strength,
       guidanceScale: params.guidanceScale,
       steps: params.steps,
@@ -56,8 +56,14 @@ export default function Workshop() {
         };
 
         if (updatedTask.status === "completed") {
+          const restoredUrl = updatedTask.restored_url || updatedTask.result_url;
+          if (!restoredUrl) {
+            console.error("Completed task did not include a result URL");
+            updateTaskStatus("error", updatedTask.progress);
+            return;
+          }
           setRestoredResult(
-            updatedTask.restored_url || currentTask.originalUrl,
+            restoredUrl,
             updatedTask.mask_url,
             updatedTask.stage1_url,
           );
@@ -92,12 +98,17 @@ export default function Workshop() {
   }, [currentTask]);
 
   const isProcessing =
+    currentTask?.status === "pending" ||
     currentTask?.status === "detecting" ||
     currentTask?.status === "processing";
 
   const stageLabels: Record<string, string> = {
+    pending: "Waiting for the restoration pipeline...",
     detecting: "Detecting scratches and damage...",
-    processing: "Running AI restoration pipeline (SwinIR + SDXL LoRA)...",
+    processing:
+      params.mode === "enhance_only"
+        ? "正在温和调整亮度与反差…"
+        : "正在自动检测破损并使用当前模型修复…",
   };
 
   return (
@@ -224,6 +235,8 @@ export default function Workshop() {
                     stage={`Stage: ${
                       currentTask.status === "detecting"
                         ? "Scratch Detection"
+                        : params.mode === "enhance_only"
+                        ? "Image Enhancement"
                         : "AI Restoration"
                     }`}
                   />

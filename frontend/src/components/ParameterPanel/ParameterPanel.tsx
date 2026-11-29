@@ -2,10 +2,7 @@ import { useAppStore } from "@/store/useAppStore";
 import { RotateCcw } from "lucide-react";
 
 const sliders = [
-  { key: "strength" as const, label: "修复强度", min: 0, max: 1, step: 0.01 },
-  { key: "guidanceScale" as const, label: "引导系数", min: 1, max: 20, step: 0.5 },
-  { key: "steps" as const, label: "推理步数", min: 10, max: 50, step: 1 },
-  { key: "blendFactor" as const, label: "混合因子", min: 0, max: 1, step: 0.01 },
+  { key: "blendFactor" as const, label: "效果比例", min: 0, max: 1, step: 0.01 },
 ];
 
 export default function ParameterPanel() {
@@ -48,21 +45,13 @@ export default function ParameterPanel() {
           </div>
         ))}
 
-        <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label className="text-xs font-medium text-ivory-muted">
-              随机种子
-            </label>
-          </div>
-          <input
-            type="number"
-            value={params.seed}
-            onChange={(e) =>
-              setParams({ seed: parseInt(e.target.value) || 0 })
-            }
-            className="w-full rounded-lg border border-dark-600 bg-dark-800 px-3 py-2 font-mono text-sm text-ivory outline-none transition-colors focus:border-amber-accent/50"
-          />
-        </div>
+        <label className="flex items-center gap-2 text-sm text-ivory-muted">
+          <input type="checkbox" checked={params.mildEnhancement}
+            disabled={params.mode === "enhance_only"}
+            onChange={(event) => setParams({ mildEnhancement: event.target.checked })} />
+          修复后温和增强
+        </label>
+        <p className="text-xs text-ivory-dim">仅增强模式只调整亮度与反差。效果比例为 0 时保留原图。</p>
       </div>
     </div>
   );

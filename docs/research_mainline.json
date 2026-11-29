@@ -1,0 +1,2273 @@
+{
+  "current_summary": {
+    "as_of": "2026-11-21",
+    "latest_completed_experiment_date": "2026-11-21",
+    "handoff": "docs/progress_summary_20261121.md",
+    "repair_comparison": "docs/integrated_repair_20261118.md",
+    "latest_detector_comparison": "docs/hard22_fusion_20261119.md",
+    "completion_record": "artifacts/evaluations/selector_location_20261121/summary.json",
+    "general_material_research_baseline": "original frozen-teacher fusion",
+    "hard22_comparator": "real-label fusion",
+    "hard22_promoted": false,
+    "selector_location_ablation": "docs/selector_location_ablation_20261121.md",
+    "selector_location_status": "completed_research_only"
+  },
+  "local_background_context_20261116": {
+    "status": "complete_not_promoted",
+    "protocol": "artifacts/evaluations/context_fusion_20261116/protocol_v2.json",
+    "report": "docs/context_fusion_20261116.md",
+    "architecture": "Original frozen-teacher fusion plus9 local luminance statistics at7/21/63px,144 zero-initialized projection parameters,38626 trainable total",
+    "training": "Same2500 updates/sample order/seed/loss/LR as prior fusion; both teacher full states unchanged",
+    "scope": "384 detections and378 matched SDXL CFG1/1024 repairs; original19source and expanded24source separately",
+    "blind_claim": false,
+    "production_changed": false,
+    "completion": "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\context_fusion_20261116\\completion.json",
+    "verification": "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\context_fusion_20261116\\delivery_verification.json",
+    "conclusion": "这版显式局部背景统计未达到预定联合要求，不替换原融合版。相对原融合，可见区域修复MSE在原250例、原19来源和扩展96例分别变化-0.179%、-0.366%、-0.531%；正常MAE分别变化+0.640%、+0.768%、-0.676%。结合来源区间与原生视觉检查，没有支持整体稳定提升的证据。",
+    "numeric_gates": {
+      "numeric_gates": {
+        "assessment_repair_improves": true,
+        "assessment_light_recall_retained": false,
+        "assessment_dark_recall_retained": false,
+        "assessment_thin_recall_retained": true,
+        "assessment_normal_fpr_no_worse": false,
+        "assessment_normal_case_mean_mae_no_worse": false,
+        "expanded96_repair_improves": true,
+        "expanded96_light_recall_retained": true,
+        "expanded96_dark_recall_retained": true,
+        "expanded96_thin_recall_retained": true,
+        "expanded96_normal_fpr_no_worse": false,
+        "expanded96_normal_case_mean_mae_no_worse": true
+      },
+      "numeric_all_pass": false,
+      "visual_pass": false,
+      "promoted": false
+    },
+    "summary": {
+      "original250": {
+        "visible_mse_change_pct": -0.1794455437436393,
+        "normal_mae_change_pct": 0.6400654073000611
+      },
+      "assessment": {
+        "visible_mse_change_pct": -0.36624408778754836,
+        "normal_mae_change_pct": 0.7684526256021895
+      },
+      "expanded96": {
+        "visible_mse_change_pct": -0.530602498051469,
+        "normal_mae_change_pct": -0.6763510223345093
+      }
+    }
+  },
+  "date": "2026-11-10",
+  "method_lock": "configs/research_method_lock.json",
+  "supervision_preparation": {
+    "status": "v2_data_package_complete_no_training",
+    "report": "docs/sdxl_supervision_v2_20261110.md",
+    "release": "D:/PhotoRevivalData/datasets/sdxl_supervision_v2_20261110",
+    "full_inventory_rows": 2284,
+    "visually_reviewed_training_sources": 571,
+    "reviewed_training_sources": 568,
+    "reviewed_training_rows": 2272,
+    "quarantined_training_sources": 3,
+    "local_exclusion_sources": 37,
+    "condition_entries": 3974,
+    "automatic_no_hit_rescued": 490,
+    "development_validation_sources": 29,
+    "development_validation_rows": 116,
+    "validation_unchanged_from_v1": true,
+    "reserved_test_sources": 61,
+    "blind_test_claim": false,
+    "training_started": false,
+    "trainer_integration": "role-aware reader ready; masked objectives not yet wired into main trainer",
+    "acceptance_policy": "No conspicuous damage at ordinary viewing; minor traces allowed",
+    "verification": "artifacts/data/sdxl_supervision_v2_20261110/verification.json",
+    "previous_v1": {
+      "status": "v1_data_package_complete_no_training",
+      "report": "docs/sdxl_supervision_v1_20261110.md",
+      "release": "D:/PhotoRevivalData/datasets/sdxl_supervision_v1_20261110",
+      "full_inventory_rows": 2284,
+      "reviewed_training_sources": 26,
+      "reviewed_training_rows": 104,
+      "development_validation_sources": 29,
+      "development_validation_rows": 116,
+      "reserved_test_sources": 61,
+      "blind_test_claim": false,
+      "training_started": false
+    }
+  },
+  "user_instruction": "重新回归主线：diffusion＋LoRA",
+  "research_method": "fixed detector -> SDXL Inpainting + LoRA",
+  "training_entry": "scripts/training/train_diffusion_lora.py",
+  "default_precision": "bf16",
+  "A_role": "historical comparator only",
+  "web_deployment": "hard010 -> Telea -> A; optional mild enhancement (unchanged)",
+  "status": "original_sdxl_working_baseline_diagnostics_complete_not_promoted",
+  "full_model_training_started": true,
+  "full_model_inference_verified": true,
+  "full_model_vram_measured": true,
+  "blockers": [],
+  "old_lora_resumption": "Old adapter absent; rank4 and rank8 were initialized fresh, not resumed. Legacy rank4 dev metrics reproduced in BF16.",
+  "download_destination": "D:/PhotoRevivalData/models",
+  "report": "docs/progress_summary_20261110.md",
+  "preflight": "artifacts\\evaluations\\diffusion_mainline_recovery_20261109\\preflight.json",
+  "next_step": "仅提案：固定原版底模与检测器，对照完整覆盖、自动检测及正常保护混合条件的采样；比例、尺度、预算与验收门槛未冻结，不自动开训。",
+  "verification": "artifacts/evaluations/sdxl_legacy_repro_20261110/completion.json",
+  "initial_recovery_snapshot": {
+    "status": "code_recovered_full_model_blocked_by_missing_weights",
+    "blockers": [
+      "Missing local unet safetensors: models\\base\\AI-ModelScope\\stable-diffusion-xl-1___0-inpainting-0___1\\unet",
+      "Missing local vae safetensors: models\\base\\AI-ModelScope\\stable-diffusion-xl-1___0-inpainting-0___1\\vae",
+      "Missing local text_encoder safetensors: models\\base\\AI-ModelScope\\stable-diffusion-xl-1___0-inpainting-0___1\\text_encoder",
+      "Missing local text_encoder_2 safetensors: models\\base\\AI-ModelScope\\stable-diffusion-xl-1___0-inpainting-0___1\\text_encoder_2"
+    ],
+    "full_model_training_started": false,
+    "full_model_vram_measured": false,
+    "next_step": "Restore the same SDXL inpainting weights on D, verify complete-model BF16 execution and training VRAM, then decide rank; no A widening",
+    "verification": {
+      "tests_passed": 3,
+      "test_file": "tests/test_diffusion_mainline.py",
+      "scope": "Random miniature UNet/VAE actual two-step BF16 LoRA update; not pretrained SDXL or quality/VRAM evidence",
+      "legacy_trainer_unchanged_sha256": "610647ab4e53b73d4fedd344f879aa445a6ae3014cae92d1c8410a8556790997"
+    }
+  },
+  "base_model_path": "D:\\PhotoRevivalData\\models\\sdxl-inpainting-0.1",
+  "base_revision": "115134f363124c53c7d878647567d04daf26e41e",
+  "full_model_training_smoke_completed": true,
+  "full_quality_training_completed": true,
+  "measured_runs": [
+    {
+      "run": "r4_256",
+      "rank": 4,
+      "resolution": 256,
+      "returncode": 0,
+      "success": true,
+      "device_peak_MiB": 6019.0,
+      "optimizer_steps": 10,
+      "microbatches": 40,
+      "trainable_parameters": 5806080,
+      "unet_total_parameters": 2573284164,
+      "peak_allocated_MiB": 5586.98046875,
+      "peak_reserved_MiB": 5890.0,
+      "loop_seconds": 41.558940700022504,
+      "checkpoint": "D:\\PhotoRevivalData\\experiments\\sdxl_bf16_memory_20261109\\r4_256\\final\\adapter_model.safetensors",
+      "checkpoint_sha256": "89f346e07526660cf6ea191e9850e82189fa4de98459c0ebc727a95b687c9c42",
+      "nonzero_lora_B_tensors": 560,
+      "finite_gradients": true,
+      "observed_latent_shapes": [
+        [
+          1,
+          9,
+          32,
+          32
+        ]
+      ],
+      "minimum_cuda_reported_free_MiB": 1170.0,
+      "stage_peaks_MiB": {
+        "training_ready": 5340.22021484375,
+        "after_backward": 5586.98046875,
+        "after_unet_forward": 5586.98046875,
+        "after_vae_encode": 5586.98046875,
+        "after_optimizer_step": 5586.98046875
+      }
+    },
+    {
+      "run": "r4_512",
+      "rank": 4,
+      "resolution": 512,
+      "returncode": 0,
+      "success": true,
+      "device_peak_MiB": 6575.0,
+      "optimizer_steps": 6,
+      "microbatches": 24,
+      "trainable_parameters": 5806080,
+      "unet_total_parameters": 2573284164,
+      "peak_allocated_MiB": 6075.96875,
+      "peak_reserved_MiB": 6446.0,
+      "loop_seconds": 30.828110600006767,
+      "checkpoint": "D:\\PhotoRevivalData\\experiments\\sdxl_bf16_memory_20261109\\r4_512\\final\\adapter_model.safetensors",
+      "checkpoint_sha256": "c20f019d0bbf6bac6db063b433cbcd9a7a34f94f65ea045f41c3f498d6699a7c",
+      "nonzero_lora_B_tensors": 560,
+      "finite_gradients": true,
+      "observed_latent_shapes": [
+        [
+          1,
+          9,
+          64,
+          64
+        ]
+      ],
+      "minimum_cuda_reported_free_MiB": 614.0,
+      "stage_peaks_MiB": {
+        "training_ready": 5340.22021484375,
+        "after_backward": 6075.96875,
+        "after_unet_forward": 6075.96875,
+        "after_vae_encode": 6075.96875,
+        "after_optimizer_step": 6075.96875
+      }
+    },
+    {
+      "run": "r8_512",
+      "rank": 8,
+      "resolution": 512,
+      "returncode": 0,
+      "success": true,
+      "device_peak_MiB": 6673.0,
+      "optimizer_steps": 6,
+      "microbatches": 24,
+      "trainable_parameters": 11612160,
+      "unet_total_parameters": 2579090244,
+      "peak_allocated_MiB": 6164.5625,
+      "peak_reserved_MiB": 6544.0,
+      "loop_seconds": 30.725512400036678,
+      "checkpoint": "D:\\PhotoRevivalData\\experiments\\sdxl_bf16_memory_20261109\\r8_512\\final\\adapter_model.safetensors",
+      "checkpoint_sha256": "a087ab1d92f844f202db03d9bf0f693cd548508006d8505b76bc5b7b63b3d584",
+      "nonzero_lora_B_tensors": 560,
+      "finite_gradients": true,
+      "observed_latent_shapes": [
+        [
+          1,
+          9,
+          64,
+          64
+        ]
+      ],
+      "minimum_cuda_reported_free_MiB": 516.0,
+      "stage_peaks_MiB": {
+        "training_ready": 5362.36865234375,
+        "after_backward": 6164.5625,
+        "after_unet_forward": 6164.5625,
+        "after_vae_encode": 6164.5625,
+        "after_optimizer_step": 6164.5625
+      }
+    }
+  ],
+  "resource_recommendation": "512/rank8/BF16 is resource-feasible through429 updates at6.52GiB sampled whole-device peak; this is not a quality recommendation. Read the formal-run decision before more training.",
+  "formal_run": {
+    "protocol": "artifacts/evaluations/sdxl_r8_full_20261109/protocol.json",
+    "training_execution": "artifacts/evaluations/sdxl_r8_full_20261109/training_execution.json",
+    "training_pairs": 1713,
+    "training_sources": 571,
+    "optimizer_updates": 429,
+    "evaluation_status": "completed",
+    "quality_conclusion": "正式一轮训练完成，但固定4步主对照没有达到正常结构保护与去痕的平衡：自动掩码诊断相对基础SDXL正常选区MAE下降37.4%，命中破损MSE却上升77.2%；相对历史A，两项分别变差29.5%和176.5%。重点真实病例仍有划痕残留、正常纹理误伤和伪影，因此本轮不推广。",
+    "gallery": "artifacts/evaluations/sdxl_r8_full_20261109/index.html",
+    "changes": {
+      "held": {
+        "all": {
+          "base": {
+            "normal_mae": -0.37397062505972956,
+            "damage_mse": 0.77239247823896,
+            "all_damage_mse": 0.35851889791196223,
+            "whole_normal_mae": -0.1798399363009513
+          },
+          "A": {
+            "normal_mae": 0.2952868916953473,
+            "damage_mse": 1.7648859432273722,
+            "all_damage_mse": 0.7751612286915313,
+            "whole_normal_mae": -0.2505286437216082
+          },
+          "input": {
+            "normal_mae": 362.91820319113197,
+            "damage_mse": 0.11210900842055294,
+            "all_damage_mse": 0.045457329650133715,
+            "whole_normal_mae": 92.16168986968724
+          }
+        },
+        "bright": {
+          "base": {
+            "normal_mae": -0.3376565359755962,
+            "damage_mse": 0.8299507224887968,
+            "all_damage_mse": 0.3654618645188814,
+            "whole_normal_mae": -0.18997444897233107
+          },
+          "A": {
+            "normal_mae": 0.08595686208159403,
+            "damage_mse": 1.6516888529728835,
+            "all_damage_mse": 0.8005867792382382,
+            "whole_normal_mae": -0.4587755939489683
+          },
+          "input": {
+            "normal_mae": 306.24234439115133,
+            "damage_mse": 0.13216086598215515,
+            "all_damage_mse": 0.040020140790075764,
+            "whole_normal_mae": 72.46413030256333
+          }
+        },
+        "dark": {
+          "base": {
+            "normal_mae": -0.2995324922666852,
+            "damage_mse": 0.7719473192309896,
+            "all_damage_mse": 0.37626095193283504,
+            "whole_normal_mae": -0.15613657536438574
+          },
+          "A": {
+            "normal_mae": 0.586667434407603,
+            "damage_mse": 1.8078553454783957,
+            "all_damage_mse": 0.7858961094948833,
+            "whole_normal_mae": 0.12396529812490864
+          },
+          "input": {
+            "normal_mae": 233.5991013411166,
+            "damage_mse": 0.10231778494971167,
+            "all_damage_mse": 0.0530384960693,
+            "whole_normal_mae": 130.62402476424532
+          }
+        },
+        "normal": {
+          "base": {
+            "normal_mae": -0.5169817624931079,
+            "damage_mse": null,
+            "all_damage_mse": null,
+            "whole_normal_mae": -0.475772700222291
+          },
+          "A": {
+            "normal_mae": 0.4827244517520006,
+            "damage_mse": null,
+            "all_damage_mse": null,
+            "whole_normal_mae": 0.060163784798292985
+          },
+          "input": {
+            "normal_mae": null,
+            "damage_mse": null,
+            "all_damage_mse": null,
+            "whole_normal_mae": null
+          }
+        },
+        "white_loss": {
+          "base": {
+            "normal_mae": -0.3365292831554857,
+            "damage_mse": 0.7218328090588242,
+            "all_damage_mse": 0.3286705498304878,
+            "whole_normal_mae": -0.11602653166243992
+          },
+          "A": {
+            "normal_mae": 0.17563147431546366,
+            "damage_mse": 1.8119914703664204,
+            "all_damage_mse": 0.7368697272463134,
+            "whole_normal_mae": -0.2980078234780057
+          },
+          "input": {
+            "normal_mae": 367.3188189231421,
+            "damage_mse": 0.10873958143587958,
+            "all_damage_mse": 0.04066976815817669,
+            "whole_normal_mae": 74.37531221861099
+          }
+        }
+      },
+      "validation": {
+        "all": {
+          "base": {
+            "normal_mae": -0.1552134773759013,
+            "damage_mse": -0.01947600043833486,
+            "all_damage_mse": -0.01947600043833486,
+            "whole_normal_mae": -0.4466358175374312
+          },
+          "A": {
+            "normal_mae": 2.2338031650318273,
+            "damage_mse": 8.379061815721585,
+            "all_damage_mse": 8.379061815721585,
+            "whole_normal_mae": 2.6398765667826303
+          },
+          "input": {
+            "normal_mae": 14.520202566970603,
+            "damage_mse": -0.09286084771410152,
+            "all_damage_mse": -0.09286084771410152,
+            "whole_normal_mae": 9.343100955557109
+          }
+        },
+        "heavy": {
+          "base": {
+            "normal_mae": -0.29564915609467,
+            "damage_mse": 0.041855029855430104,
+            "all_damage_mse": 0.041855029855430104,
+            "whole_normal_mae": -0.41262745174198434
+          },
+          "A": {
+            "normal_mae": 1.3013171959060896,
+            "damage_mse": 8.915313303072592,
+            "all_damage_mse": 8.915313303072592,
+            "whole_normal_mae": 2.463021551825682
+          },
+          "input": {
+            "normal_mae": 13.390753060039556,
+            "damage_mse": -0.2765457438199562,
+            "all_damage_mse": -0.2765457438199562,
+            "whole_normal_mae": 9.053841309773762
+          }
+        },
+        "light": {
+          "base": {
+            "normal_mae": -0.26110684489703206,
+            "damage_mse": -0.12829260194486436,
+            "all_damage_mse": -0.12829260194486436,
+            "whole_normal_mae": -0.4504634692948941
+          },
+          "A": {
+            "normal_mae": 2.7803267042174244,
+            "damage_mse": 7.757853751638306,
+            "all_damage_mse": 7.757853751638306,
+            "whole_normal_mae": 2.577465524306298
+          },
+          "input": {
+            "normal_mae": 11.4333681178872,
+            "damage_mse": 0.30984880804041226,
+            "all_damage_mse": 0.30984880804041226,
+            "whole_normal_mae": 9.429737876783994
+          }
+        },
+        "medium": {
+          "base": {
+            "normal_mae": -0.151760041880325,
+            "damage_mse": 0.030122173266219576,
+            "all_damage_mse": 0.030122173266219576,
+            "whole_normal_mae": -0.47868031038233383
+          },
+          "A": {
+            "normal_mae": 2.181922129108951,
+            "damage_mse": 8.403611733348711,
+            "all_damage_mse": 8.403611733348711,
+            "whole_normal_mae": 2.9450170729026692
+          },
+          "input": {
+            "normal_mae": 15.371524105454544,
+            "damage_mse": -0.08179779560114475,
+            "all_damage_mse": -0.08179779560114475,
+            "whole_normal_mae": 9.616944654562873
+          }
+        }
+      }
+    },
+    "checkpoint": "D:\\PhotoRevivalData\\experiments\\sdxl_r8_full_20261109\\rank8\\final",
+    "step_check_conclusion": "单独把实际去噪从4步增加到12步，没有解决这4张的粗痕残留或正常结构误伤。D071蓝紫伪影有所减轻，但变成黑白异常块；D070高亮划痕与香烟改写、N134铆钉变浅仍在。该结果只否定这次单纯加步数能解决问题，不能排除其他推理参数或训练因素。"
+  },
+  "quality_evaluation_completed": true,
+  "quality_conclusion": "RealVisXL两组LoRA未达到保护优先目标；原版底模在指定覆盖及高重建设置下可填部分缺损，但仍有接缝、结构重绘及失败案例。",
+  "formal_epoch_completed": true,
+  "quality_accepted": false,
+  "legacy_reproduction_20261110": {
+    "status": "completed_legacy_baseline_reproduced_not_promoted",
+    "report": "docs/sdxl_legacy_repro_20261110.md",
+    "protocol": "artifacts/evaluations/sdxl_legacy_repro_20261110/protocol.json",
+    "gallery": "artifacts/evaluations/sdxl_legacy_repro_20261110/index.html",
+    "training": "legacy256/rank4/429 updates, BF16",
+    "inference": "historical whole-image256 FP16",
+    "old_weight_recovered": false,
+    "production_replaced": false,
+    "decision": {
+      "status": "completed_legacy_baseline_reproduced_not_promoted",
+      "historical_known_mask_mse": 538.9708290065226,
+      "reproduced_known_mask_mse": 537.7724602752129,
+      "historical_source_relative_difference_percent": {
+        "photo-0031": 0.13441972397110202,
+        "photo-0175": -0.7105285554523388,
+        "photo-0414": -0.15447907009362716,
+        "photo-0573": -0.12472049698052379,
+        "photo-0633": 0.027979811760148188,
+        "photo-0719": -0.10349517360791483,
+        "photo-0806": -0.10072515445049834,
+        "photo-0878": -0.38516863478148533,
+        "met_266332": -0.3029877933194869,
+        "image-007": -1.4439891438917107,
+        "image-272": 0.01539039704474554,
+        "image-373": -0.014776754935530434
+      },
+      "automatic_mask_normal_error_change_percent": 38.95428132169387,
+      "automatic_mask_damage_error_change_percent": -59.38647577422584,
+      "retained_as": "Reproducible diffusion research comparator; not production-quality acceptance",
+      "production_replaced": false,
+      "old_binary_adapter_recovered": false,
+      "extra_training_started": false,
+      "conclusion": "旧开发集指标基本恢复；完整自动检测流程仍有去痕与结构保护取舍。",
+      "caveat": "BF16 retraining; not byte-identical recovery. Cannot isolate rank, resolution or preprocessing effects."
+    },
+    "checkpoint": "D:\\PhotoRevivalData\\experiments\\sdxl_legacy_repro_20261110\\rank4\\final"
+  },
+  "latest_pretrained_comparison": {
+    "status": "completed_not_promoted",
+    "report": "docs/realvis_pretrained_20261110.md",
+    "outputs": 84,
+    "model": "D:/PhotoRevivalData/models/RealVisXL_V4.0_inpainting",
+    "training_started": false,
+    "normal_error_change_percent": 3.47648,
+    "damage_error_change_percent": 2.30021
+  },
+  "latest_lora_recipe_comparison": {
+    "status": "completed_research_comparison_not_deployed",
+    "conclusion": "本轮改进配方未达到正常结构保护稍优先的目标。相对同底模原配方，6来源配对诊断中选区内正常区域MAE上升3.16%，选中破损MSE下降1.52%，全破损MSE下降0.73%；正常保护仅2/6来源改善，选中破损仅3/6来源改善。白色缺损的选中破损MSE反而上升4.43%。两组微调的总体选中破损误差都高于未微调RealVisXL参考。8张重点真实照片未显示明确整体优势，划痕残留、颜色伪影和签名误伤仍存在。本次结果不替换当前方案；不能据此断言数据集、LoRA容量或底模某一项是唯一原因。",
+    "training_precision": "bf16",
+    "inference_precision": "historical fp16",
+    "sources": 6,
+    "new_inference_outputs": 168,
+    "normal_error_change_percent": 3.1579284920351336,
+    "damage_error_change_percent": -1.5167750338283992,
+    "fixed_final571": true,
+    "production_changed": false,
+    "report": "docs/realvis_lora_recipe_20261110.md",
+    "weights": "D:/PhotoRevivalData/experiments/realvis_lora_recipe_20261110"
+  },
+  "working_baseline_selection": {
+    "model": "diffusers/stable-diffusion-xl-1.0-inpainting-0.1",
+    "path": "D:/PhotoRevivalData/models/sdxl-inpainting-0.1",
+    "basis": "现有同配置底模对照略优；不是所有底模或最优配置的全面排序",
+    "realvis": "Downloaded base deleted at user request; adapters and experiment evidence retained; rerun requires base download",
+    "production_changed": false
+  },
+  "latest_fill_diagnostic": {
+    "status": "completed_inference_only",
+    "report": "docs/sdxl_fill_diagnostic_20261110.md",
+    "gallery": "artifacts/evaluations/sdxl_fill_diagnostic_20261110/index.html",
+    "cases": 3,
+    "new_inferences": 12,
+    "seed": 42,
+    "lora": null,
+    "precision": "fp16",
+    "diagnostic_masks": "assistant-defined targeted coverage, not detector output or ground truth",
+    "audit": "artifacts/evaluations/sdxl_fill_diagnostic_20261110/audit.json",
+    "production_changed": false
+  },
+  "proposed_next_training": {
+    "status": "first_bounded_pilot_completed_not_accepted_no_followup_started",
+    "new_training_started": true,
+    "method": "original SDXL Inpainting + UNet attention LoRA",
+    "detector": "fixed hard010",
+    "precision": "bf16",
+    "comparison": "automatic coverage vs mixed coverage with corresponding role supervision",
+    "unresolved": [
+      "Whether a separate decoded reconstruction loss ablation improves the balance",
+      "Synthetic damage realism and correspondence to fixed-detector conditions",
+      "Multi-seed and longer-budget behavior not established"
+    ],
+    "evaluation": "source-separated validation; same-inference untrained base; old photos regression only",
+    "prior_work_not_new": [
+      "automatic mask conditioning",
+      "normal protection loss",
+      "identity pairs",
+      "decoded x0 RGB reconstruction loss"
+    ],
+    "completion_report": "docs/sdxl_supervision_recipe_20261111.md",
+    "followup_training_started": false
+  },
+  "realvis_storage_cleanup": {
+    "status": "deleted_verified",
+    "deleted_bytes": 6962920986,
+    "manifest": "artifacts/maintenance/realvis_removal_20261110/manifest.json",
+    "retained_original_sdxl": true
+  },
+  "active_supervision_recipe_experiment": {
+    "date": "2026-11-11",
+    "status": "completed_recipe_not_accepted",
+    "protocol": "artifacts/evaluations/sdxl_supervision_recipe_20261111/protocol.json",
+    "report": "docs/sdxl_supervision_recipe_20261111.md",
+    "weights": "D:/PhotoRevivalData/experiments/sdxl_supervision_recipe_20261111",
+    "user_authorized": true,
+    "updates_per_arm": 142,
+    "sources_per_arm": 568,
+    "comparison": "automatic coverage vs mixed coverage with corresponding role supervision",
+    "validation_sources": 29,
+    "validation_rows": 116,
+    "production_changed": false,
+    "evaluation_amendment": "artifacts/evaluations/sdxl_supervision_recipe_20261111/evaluation_amendment.json",
+    "outputs": 372,
+    "quality_accepted": false,
+    "independent_verification": "artifacts/evaluations/sdxl_supervision_recipe_20261111/delivery_verification.json",
+    "completion": "artifacts/evaluations/sdxl_supervision_recipe_20261111/completion.json",
+    "mixed_vs_automatic_percent": {
+      "normal_mae": -0.9520744343576748,
+      "damage_mse": 0.5575500034971093,
+      "all_damage_mse": 0.40444498080047797
+    },
+    "mixed_vs_base_damage_mse_percent": 3.3000681867572323
+  },
+  "latest_repair_capacity_diagnostic": {
+    "status": "completed_current_configuration_not_reliably_repairing",
+    "cases": 6,
+    "inferences": 48,
+    "new_training": false,
+    "production_changed": false,
+    "verification": "output hashes, fixed-region metrics recomputed, outside-mask equality passed",
+    "protocol_sha256": "314852a72f181c7038d66dca80ff79e8285c874a1e833d1311614c97a63b201a",
+    "visual_review": "visual_review.json",
+    "report": "docs/repair_capacity_20261111.md",
+    "raw_generation_preserved": true,
+    "single_seed": 42,
+    "gallery": "artifacts/evaluations/repair_capacity_20261111/index.html"
+  },
+  "latest_pipeline_audit": {
+    "status": "completed",
+    "repair_inferences": 9,
+    "vae_roundtrips": 3,
+    "training": false,
+    "production_changed": false,
+    "previous512_hashes_reproduced": 3,
+    "independent_damage_metric_recompute": true,
+    "outside_mask_unchanged": true,
+    "critical_wiring_bug_identified": false,
+    "known_limitations": [
+      "Small single-seed diagnostic",
+      "FP32 encoder equivalence limited to tested inputs",
+      "Stock control changes multiple precision/execution details",
+      "No root cause proven for fragmented-mask failure"
+    ],
+    "protocol_sha256": "62913dbf8e519d945b2421bf5757a7382802d4ad2ed5d26269ef764f86db10ad",
+    "stock_protocol_sha256": "74c3c787fa3ad7a24b0ba5fcdd96e710bf11741d7ae0fb6de46a338b1bc5f1ab",
+    "report": "docs/inpaint_flow_audit_20261111.md"
+  },
+  "current_research_defaults": {
+    "policy": "configs/sdxl_research_defaults.json",
+    "resolution": 1024,
+    "training_resolution": 1024,
+    "inference_resolution": 1024,
+    "user_confirmed": "2026-11-11",
+    "applies_to": "subsequent research experiments",
+    "frozen_experiments_unchanged": true,
+    "new_training_started": false,
+    "new_1024_training_ready": false,
+    "production_changed": false
+  },
+  "active_1024_inference_rerun": {
+    "status": "completed_partial_quality_improvement",
+    "new_inferences": 48,
+    "native_raw_comparison_images": 144,
+    "actual_steps_verified": true,
+    "fixed512_damage_metric_independently_recomputed": true,
+    "native1024_outside_mask_pixels_unchanged": true,
+    "comparison512_outside_mask_pixels_unchanged": true,
+    "prior1024_audit_raw_hashes_reproduced": 3,
+    "protocol_sha256": "9427d15b0292fdbb50268290455a96bdca2ff4df27310b56592e30ca3d31de98",
+    "training": false,
+    "production_changed": false,
+    "report": "docs/repair_1024_rerun_20261111.md",
+    "gallery": "artifacts/evaluations/repair_1024_rerun_20261111/index.html",
+    "adapter_training_resolution": 512,
+    "inference_resolution": 1024,
+    "quality": "Thin damage improved under high/full diagnostic conditions; not a general repair acceptance or promotion"
+  },
+  "active_real_end_to_end_run": {
+    "status": "completed_quality_not_accepted",
+    "photos": 8,
+    "fresh_detections": 8,
+    "whole_image_outputs": 8,
+    "new_training": false,
+    "production_changed": false,
+    "report": "docs/real_end_to_end_1024_20261111.md",
+    "gallery": "artifacts/evaluations/real_end_to_end_1024_20261111/index.html",
+    "zip_sha256": "02fd65a1e47433293a21f60058ce6fc27fb42bf8a9d6bdbe10fa0027944b5409",
+    "protocol_sha256": "20c5cf213a74ee1f5aefc83c0a1d5510e5023346b9a920de1e3853a4dcf7ea8f",
+    "adapter_training_resolution": 512,
+    "inference_long_side": 1024,
+    "visual_review": "visual_review.json",
+    "verification": "verification.json"
+  },
+  "active_1024_training_run": {
+    "status": "completed_quality_not_accepted",
+    "report": "docs/sdxl_train1024_20261111.md",
+    "artifacts": "artifacts/evaluations/sdxl_train1024_20261111",
+    "dataset": "D:/PhotoRevivalData/datasets/sdxl_supervision_1024_20261111",
+    "authorization": "User explicitly requested1024 retraining then inference",
+    "formal_training_started": true,
+    "production_changed": false,
+    "data_verification_passed": true,
+    "protocol": "artifacts/evaluations/sdxl_train1024_20261111/protocol_v2.json",
+    "implementation_check_passed": true,
+    "scheduled_samples": 2272,
+    "optimizer_updates": 568,
+    "latent_cache_complete": true,
+    "training_summary": "D:/PhotoRevivalData/experiments/sdxl_train1024_20261111/mixed/training_summary.json",
+    "checkpoint": "D:/PhotoRevivalData/experiments/sdxl_train1024_20261111/mixed/final",
+    "training_completed": true,
+    "new_model_outputs": 124,
+    "preliminary_real_gallery": "artifacts/evaluations/sdxl_train1024_20261111/real_preview.html",
+    "evaluation_protocol": "artifacts/evaluations/sdxl_train1024_20261111/evaluation_v3/protocol.json",
+    "original_synthetic_evaluation_invalid": true,
+    "training_unchanged": true,
+    "evaluation_completed": true,
+    "quality_accepted": false,
+    "numerical_gate_passed": false,
+    "visual_guard_passed": false,
+    "final_outputs": 372,
+    "corrected_validation_dataset": "D:\\PhotoRevivalData\\datasets\\sdxl_supervision_1024_validation_v2_20261111",
+    "gallery": "artifacts/evaluations/sdxl_train1024_20261111/evaluation_v3/index.html",
+    "completion": "artifacts/evaluations/sdxl_train1024_20261111/evaluation_v3/completion.json"
+  },
+  "texture_development_validation": {
+    "status": "prepared_verified_no_repair_inference",
+    "dataset": "D:\\PhotoRevivalData\\datasets\\sdxl_texture_validation_1024_20261111",
+    "report": "docs/texture_validation_20261111.md",
+    "gallery": "artifacts/data/texture_validation_20261111/index.html",
+    "sources": 29,
+    "cases": 116,
+    "source_disjoint": true,
+    "texture_disjoint": false,
+    "production_changed": false,
+    "repair_run": {
+      "status": "completed",
+      "artifacts": "artifacts/evaluations/texture_restore1024_20261111",
+      "checkpoint": "D:/PhotoRevivalData/experiments/sdxl_train1024_20261111/mixed/final",
+      "training": false,
+      "scope": "116 outputs, current1024 LoRA only",
+      "outputs": 116,
+      "quality_accepted": false,
+      "report": "docs/texture_restore1024_20261111.md",
+      "gallery": "artifacts/evaluations/texture_restore1024_20261111/index.html"
+    }
+  },
+  "texture_fullmask_diagnosis": {
+    "status": "completed",
+    "artifacts": "artifacts\\evaluations\\texture_fullmask1024_exact_20261111",
+    "mask": "exact saved alpha support; no dilation",
+    "user_authorized": true,
+    "training": false,
+    "amendment": "4px margin run stopped because it expands median mask to67.38%; exact support median16.73%",
+    "quality_accepted": false,
+    "outputs": 116,
+    "inferences": 87,
+    "report": "docs/texture_fullmask1024_20261111.md",
+    "gallery": "artifacts/evaluations/texture_fullmask1024_exact_20261111/index.html"
+  },
+  "visible_damage_diagnosis": {
+    "status": "completed",
+    "artifacts": "artifacts\\evaluations\\visible_damage1024_20261111",
+    "threshold": 24,
+    "no_dilation": true,
+    "training": false,
+    "primary_metric": "same visible region in every comparison arm",
+    "outputs": 116,
+    "inferences": 87,
+    "quality_decision": "排除微弱纹理后获得明确的部分修复改善，说明旧的全alpha掩膜会拖累效果；当前模型能减轻部分明显细痕和磨损，但尚不能稳定还原细节，仍有选区内新生黑白颗粒、条带和结构改写，未达到整体修复验收。",
+    "report": "docs/visible_damage1024_20261111.md",
+    "gallery": "artifacts/evaluations/visible_damage1024_20261111/index.html"
+  },
+  "all_texture_retraining": {
+    "status": "completed",
+    "authorization": "User requested retraining and inference evaluation after organizing all materials",
+    "materials": 250,
+    "planned_epochs": 2,
+    "architecture": "original SDXL Inpainting + LoRA",
+    "resolution": 1024,
+    "precision": "bf16",
+    "artifacts": "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\artifacts\\evaluations\\all_textures1024_20261112",
+    "report": "docs/all_textures1024_20261112.md",
+    "production_changed": false,
+    "dataset": "D:/PhotoRevivalData/datasets/all_textures1024_detail_20261112",
+    "prepared_pairs_planned": 2434,
+    "native_detail_pairs": 500,
+    "scheduled_samples": 5330,
+    "optimizer_updates": 1333,
+    "implementation_check_passed": true,
+    "cache_completed": true,
+    "quality_accepted": false,
+    "decision": "本轮全素材覆盖训练完成，但修复质量明显退步，数值和视觉验收均失败。保留最终研究权重，不替换现用模型。覆盖全部素材不代表学会修复：本轮仍出现选区内强烈黑白点、彩色伪影、结构抹平及实拍正常内容误改。此次同时改变数据覆盖、权重和训练预算，尚不能把退步归因于其中某一个因素。"
+  },
+  "all_materials_cfg1_evaluation": {
+    "status": "completed",
+    "report": "docs/all_materials_cfg1_20261112.md",
+    "quality_accepted": false,
+    "improvement_supported": true,
+    "outputs": 500,
+    "new_better_than_old": 215
+  },
+  "detector_material_audit": {
+    "status": "completed",
+    "report": "docs/detector_materials_20261112.md",
+    "visible_recall": 0.06610121025529742,
+    "detector_changed": false
+  },
+  "detector_diagnosis": {
+    "status": "completed",
+    "report": "docs/detector_diagnosis_20261112.md",
+    "report_sha256": "381897af408453696378ed0dc32991e6fb85449d4b520b2c23bb246e9c67826d",
+    "verification_sha256": "d69fe52bb9254e09a529f75535e6ec22c7fab64b79d2484e4f549504f323a056",
+    "threshold_cases": 250,
+    "control_cases": 6,
+    "visual_review_cases": [
+      "material_tex037_v00_light",
+      "material_tex056_v00_dark",
+      "material_tex240_v00_dark"
+    ],
+    "missing_parent_control": true,
+    "training": false,
+    "detector_changed": false,
+    "report_links_verified": true
+  },
+  "material_detector_improvement": {
+    "status": "completed_partial_gain_not_promoted",
+    "report_sha256": "8059fd5d7de96324079f32bee9ee64f0961ad6dfbad60f0acd0d747766dc8e42",
+    "report": "docs/material_detector_20261113.md",
+    "independent_score_mask_count_checks": 10,
+    "gallery_links_verified": 14,
+    "visual_review": [
+      "material_tex037_v00_light",
+      "material_tex240_v00_dark",
+      "real_D070",
+      "real_N134"
+    ],
+    "training_updates": 750,
+    "material_cases": 250,
+    "real_detections": 8,
+    "line_regression_cases": 6,
+    "production_changed": false
+  },
+  "detector_retention": {
+    "status": "completed_partial_gain_not_promoted",
+    "report": "docs/detector_retention_20261113.md",
+    "report_sha256": "c109b4bdd5fcd74aca82ef5ea1e1e2d16e0d92ed36e797906ffeb8d086671e9a",
+    "training_updates": 2500,
+    "material_cases": 250,
+    "line_cases": 6,
+    "real_inputs": 8,
+    "reviewed_boards": 4,
+    "verified_gallery_links": 14,
+    "acceptance": {
+      "checks": {
+        "material_beats_original": true,
+        "material_beats_prior": false,
+        "normal_fpr_within_old_110pct": true,
+        "line_recall_within_2pp": false
+      },
+      "numeric_pass": false,
+      "visual_acceptance": "see visual_review.json; numerical results alone insufficient",
+      "production_changed": false
+    },
+    "production_changed": false
+  },
+  "detector_repair_comparison": {
+    "status": "completed_partial_gain_not_promoted",
+    "report": "docs/detector_repair_cfg1_20261113.md",
+    "report_sha256": "d851823c5147599c183ca40d8b38d298957f5fd3a9e9916c3924c4d450ffdef4",
+    "fresh_detections": 28,
+    "fresh_inferences": 28,
+    "material_cases": 6,
+    "real_cases": 8,
+    "reviewed_cases": 14,
+    "visible_error_vs_old_pct": -16.083718524195067,
+    "normal_error_vs_old_pct": -35.00431307688534,
+    "quality_accepted": false,
+    "production_changed": false
+  },
+  "residual_attribution": {
+    "status": "complete_no_new_inference",
+    "report": "docs/residual_attribution_20261113.md",
+    "report_sha256": "d87d60828bbb994534db0be1c6dce9c3357b444416da830914680231dae9190f",
+    "visual_review_materials": [
+      "037",
+      "116",
+      "173"
+    ],
+    "visual_review_real": [
+      "D005",
+      "D021",
+      "D038",
+      "D071"
+    ],
+    "residual_missed_fraction": 0.9479940080760714,
+    "outputs_verified": 28,
+    "oracle_outputs_verified": 6,
+    "production_changed": false
+  },
+  "detector_hard_mining": {
+    "status": "completed_partial_gain_not_promoted",
+    "report": "docs/detector_hard_mining_20261113.md",
+    "report_sha256": "3153f1d93261159f5207c1d149c6d450585ebbb220f531d6af383f12063c0b49",
+    "training_updates": 2500,
+    "material_cases": 250,
+    "line_cases": 6,
+    "real_inputs": 8,
+    "reviewed_boards": 14,
+    "verified_gallery_links": 14,
+    "acceptance": {
+      "checks": {
+        "material_beats_original": true,
+        "material_beats_prior": true,
+        "normal_fpr_within_old_110pct": true,
+        "line_recall_within_2pp": false
+      },
+      "numeric_pass": false,
+      "visual_acceptance": "see visual_review.json; numerical results alone insufficient",
+      "production_changed": false
+    },
+    "quality_accepted": false,
+    "repair_inference": false,
+    "production_changed": false,
+    "verification_artifacts": {
+      "verification.json": "f5f52209fd2b7bc6e83538704b8a1f10f1051e13fa86d781503849ddd34e43dc",
+      "numeric_verification.json": "365498a52b61093ce6609edea6024e21b214f43efcdef10bd58b1505a7bd3247",
+      "matched_recipe_verification.json": "40521c532c198986bc6da510f75da7fbb888f014510abe18b98fda4a4b59a837",
+      "preparation_verification.json": "5d9883392598dbeea16dc128b35bba5fbfb03e3c3b8fafd2cb17e44fcc53cee5",
+      "visual_review.json": "f170741da8543b762b1efca60eef3f9ef2a0506c3d17b810ba729b31db8760a7"
+    }
+  },
+  "detector_balance_diagnosis": {
+    "status": "completed_no_training",
+    "report": "docs/detector_balance_20261114.md",
+    "thresholds_per_arm": 219,
+    "fresh_line_detections": 12,
+    "feasible_grid_points": 0,
+    "production_changed": false
+  },
+  "detector_interleave": {
+    "status": "completed_partial_gain_not_promoted",
+    "report": "docs/detector_interleave_20261114.md",
+    "report_sha256": "36a7e27aadba942f99de08e4bcb4f91b1cb12f21d4035d0c5a1655a5f5d32e9a",
+    "training_updates": 2500,
+    "material_cases": 250,
+    "line_cases": 6,
+    "real_inputs": 8,
+    "visual_boards": 14,
+    "verified_gallery_links": 14,
+    "acceptance": {
+      "checks": {
+        "light_not_regressed": true,
+        "dark_not_regressed": false,
+        "line_retention": false,
+        "normal_fpr": true
+      },
+      "numeric_pass": false,
+      "production_changed": false
+    },
+    "quality_accepted": false,
+    "repair_inference": false,
+    "production_changed": false,
+    "checkpoint_sha256": "eaba394331b3559d38c4995df0ab336d1e4d2241f0c58b1b2df32e636fb958a8",
+    "order_verification_sha256": "c83bc3687d100d639096ce6e7c590f0b99462a540325c5e5c536f4c520918357",
+    "numeric_verification_sha256": "3fd06a5ee856328b01ab16fa1c8d9db14025a199232e7c2dcb3854c7de8d348b"
+  },
+  "interleave_repair_comparison": {
+    "status": "completed_partial_gain_not_promoted",
+    "report": "docs/interleave_repair_cfg1_20261114.md",
+    "report_sha256": "dc428f2f52b69beeb649ffd049f0dc63130f565333659009308927fcd85ee6b5",
+    "fresh_detections": 28,
+    "fresh_inferences": 28,
+    "material_cases": 6,
+    "real_cases": 8,
+    "reviewed_cases": 14,
+    "visible_mse_change_pct": -6.472263071882745,
+    "normal_mae_change_pct": 115.22284970527662,
+    "quality_accepted": false,
+    "production_changed": false
+  },
+  "detector_selection_priority": "Final matched restoration quality: damage residual reduction, normal-content preservation and structure fidelity; detector metrics diagnostic only.",
+  "detector_mixed_windows": {
+    "status": "completed_with_repair_comparison_not_promoted",
+    "report": "docs/detector_mixed_windows_20261114.md",
+    "report_sha256": "8c6191013298c5a4a2f2a0d4088d7c1614a8875dfd83dddaa29a67b75f40516d",
+    "training_updates": 2500,
+    "material_cases": 250,
+    "line_cases": 6,
+    "real_inputs": 8,
+    "detector_reviewed_boards": 4,
+    "repair_report": "docs/mixed_windows_repair_cfg1_20261114.md",
+    "acceptance": {
+      "checks": {
+        "light_not_regressed": true,
+        "dark_not_regressed": false,
+        "line_retention": false,
+        "normal_fpr": true
+      },
+      "numeric_pass": false,
+      "production_changed": false
+    },
+    "production_changed": false,
+    "checkpoint_sha256": "6a9996272cbdbe92a56879b1de643e68aff9821c0a06608c78244226d75389a9"
+  },
+  "mixed_windows_repair_comparison": {
+    "status": "completed_partial_gain_not_promoted",
+    "report": "docs/mixed_windows_repair_cfg1_20261114.md",
+    "report_sha256": "73f2e9b13e1356bce6e5e21bf2c37da8718385f651963a389bb1e399de2eb875",
+    "fresh_detections": 28,
+    "fresh_inferences": 14,
+    "reused_outputs": 14,
+    "material_cases": 6,
+    "real_cases": 8,
+    "reviewed_cases": 14,
+    "visible_mse_change_pct": -1.0606535990276278,
+    "normal_mae_change_pct": -21.67295207089033,
+    "acceptance": {
+      "checks": {
+        "bright_mean_improves": true,
+        "dark_mean_not_worse": true,
+        "normal_mean_not_worse": true
+      },
+      "numeric_pass": true,
+      "visual_pass": false,
+      "quality_accepted": false,
+      "scope": "Fixed6-case diagnostic subset, three per tone; tiny dark mean difference not robust evidence",
+      "production_changed": false
+    },
+    "quality_accepted": false,
+    "production_changed": false
+  },
+  "all250_detector_repair_comparison": {
+    "status": "completed_no_stable_overall_gain_not_promoted",
+    "report": "docs/all250_detector_repair_cfg1_20261114.md",
+    "report_sha256": "ce96b3964c5726b086f8ed9210bed11e3f8313a734cc2eb6a6f178307dd7d6f0",
+    "cases": 250,
+    "photo_sources": 29,
+    "assessment_cases": 167,
+    "fresh_detections": 500,
+    "fresh_inferences": 488,
+    "reused_outputs": 12,
+    "reviewed_cases": 31,
+    "changes_pct": {
+      "visible_damage_mse": -1.3302911325101863,
+      "all_damage_mse": -0.3545094432106821,
+      "normal_mae": -3.091666086459921
+    },
+    "paired_counts": {
+      "damage_better": 150,
+      "normal_worse": 144,
+      "both_no_worse": 50,
+      "damage_gain_normal_harm": 100,
+      "new_better_than_input": 244,
+      "normal_better": 105,
+      "damage_worse": 100,
+      "normal_equal": 1
+    },
+    "quality_accepted": false,
+    "production_changed": false
+  },
+  "residual_attribution_all250": {
+    "status": "completed",
+    "report": "docs/residual_attribution_all250_20261115.md",
+    "report_sha256": "b02fd11d9c59ca53f290cac812f21059cb152cb058df7b4e26dd9ccd46dc3288",
+    "cases": 250,
+    "outputs_audited": 500,
+    "reviewed_cases": 11,
+    "new_pixel_pooled_pct": {
+      "missed_of_visible": 64.24316094993965,
+      "detected_unresolved_of_visible": 8.955131943596768,
+      "detected_below_threshold_of_visible": 26.801707106463585,
+      "missed_of_damage_residual": 87.76592787946353,
+      "inside_of_damage_residual": 12.234072120536473,
+      "missed_of_three_errors": 84.0111693572077,
+      "inside_of_three_errors": 11.71068009738639,
+      "normal_of_three_errors": 4.2781505454059054,
+      "normal_harm_of_normal": 0.09620312207261447,
+      "normal_changed_of_normal": 0.20634302968451398,
+      "normal_selected_of_normal": 0.2064161494083235,
+      "missed_sse_share": 85.10385229124259,
+      "selected_sse_reduction": 77.9824231001448
+    },
+    "training": false,
+    "inference": false,
+    "production_changed": false
+  },
+  "eomt_all250_trial": {
+    "status": "completed_not_promoted",
+    "fresh_detections": 264,
+    "reviewed_boards": 18,
+    "report_sha256": "34ba29e0469748ab43911bcf676881ccc285ca2e9f288cd24a0b49479119ef2a",
+    "independent_material_count_checks": 250,
+    "real_comparator_mask_checks": 8,
+    "training": false,
+    "repair_inference": false,
+    "production_changed": false,
+    "report": "docs/eomt_all250_20261115.md",
+    "all_material_recall": 0.0666948660219808,
+    "current_material_recall": 0.3575683905006036
+  },
+  "eomt_native_tiles_trial": {
+    "status": "completed_not_promoted",
+    "fresh_outputs": 264,
+    "tiles": 2375,
+    "reviewed": 18,
+    "independent_count_checks": 256,
+    "report_sha256": "e2afde9b4d51e0e5f5a9a6c17a94517f99f12e2faa88edda65ab45d1c84f4e70",
+    "training": false,
+    "repair_inference": false,
+    "production_changed": false,
+    "report": "docs/eomt_tiles_20261115.md",
+    "all": {
+      "cases": 250,
+      "sources": 29,
+      "current": {
+        "tp": 1265466,
+        "positive": 3539088,
+        "fp": 248423,
+        "normal": 120350564,
+        "selected": 2962569,
+        "ignored_selected": 1448680,
+        "recall": 0.3575683905006036,
+        "normal_fpr": 0.002064161494083235,
+        "trusted_precision": 0.8359040854382322
+      },
+      "whole": {
+        "tp": 236039,
+        "positive": 3539088,
+        "fp": 209296,
+        "normal": 120350564,
+        "selected": 1491604,
+        "ignored_selected": 1046269,
+        "recall": 0.0666948660219808,
+        "normal_fpr": 0.0017390529220951553,
+        "trusted_precision": 0.5300257109816205
+      },
+      "tile": {
+        "tp": 346239,
+        "positive": 3539088,
+        "fp": 303661,
+        "normal": 120350564,
+        "selected": 4789506,
+        "ignored_selected": 4139606,
+        "recall": 0.09783283150913456,
+        "normal_fpr": 0.002523137324059404,
+        "trusted_precision": 0.5327573472841975
+      },
+      "more_hits_than_whole": 178,
+      "more_hits_than_current": 15
+    },
+    "assessment": {
+      "cases": 167,
+      "sources": 19,
+      "current": {
+        "tp": 890204,
+        "positive": 2393295,
+        "fp": 131530,
+        "normal": 79470454,
+        "selected": 1926357,
+        "ignored_selected": 904623,
+        "recall": 0.371957489569819,
+        "normal_fpr": 0.0016550805158354828,
+        "trusted_precision": 0.8712678642386374
+      },
+      "whole": {
+        "tp": 208617,
+        "positive": 2393295,
+        "fp": 135073,
+        "normal": 79470454,
+        "selected": 1257601,
+        "ignored_selected": 913911,
+        "recall": 0.08716727357053769,
+        "normal_fpr": 0.0016996631225989977,
+        "trusted_precision": 0.6069917658354913
+      },
+      "tile": {
+        "tp": 249222,
+        "positive": 2393295,
+        "fp": 124992,
+        "normal": 79470454,
+        "selected": 3851979,
+        "ignored_selected": 3477765,
+        "recall": 0.10413342274980728,
+        "normal_fpr": 0.001572810946820563,
+        "trusted_precision": 0.6659879106607449
+      },
+      "more_hits_than_whole": 112,
+      "more_hits_than_current": 10
+    }
+  },
+  "eomt_finetune": {
+    "status": "completed_not_promoted",
+    "training_updates": 2500,
+    "outputs": 264,
+    "reviewed": 18,
+    "independent_label_checks": 256,
+    "report_sha256": "a15d94f8112bedb33f5b44dabf7aa468583def00171a98d1fd8a93db06ec9ebe",
+    "endpoint_sha256": "54956fa78f1510976ede0f181712d419357fcbefa7c9a7ddcb10209341bbfd82",
+    "repair_inference": false,
+    "production_changed": false,
+    "report": "docs/eomt_finetune_20261115.md",
+    "assessment": {
+      "cases": 167,
+      "sources": 19,
+      "current": {
+        "tp": 890204,
+        "positive": 2393295,
+        "fp": 131530,
+        "normal": 79470454,
+        "selected": 1926357,
+        "ignored_selected": 904623,
+        "recall": 0.371957489569819,
+        "normal_fpr": 0.0016550805158354828,
+        "trusted_precision": 0.8712678642386374
+      },
+      "pretrained": {
+        "tp": 249222,
+        "positive": 2393295,
+        "fp": 124992,
+        "normal": 79470454,
+        "selected": 3851979,
+        "ignored_selected": 3477765,
+        "recall": 0.10413342274980728,
+        "normal_fpr": 0.001572810946820563,
+        "trusted_precision": 0.6659879106607449
+      },
+      "argmax": {
+        "tp": 1114363,
+        "positive": 2393295,
+        "fp": 1021443,
+        "normal": 79470454,
+        "selected": 5351242,
+        "ignored_selected": 3215436,
+        "recall": 0.46561873901880046,
+        "normal_fpr": 0.012853116455079016,
+        "trusted_precision": 0.5217529120154172
+      },
+      "fixed05": {
+        "tp": 1402188,
+        "positive": 2393295,
+        "fp": 2859542,
+        "normal": 79470454,
+        "selected": 10399907,
+        "ignored_selected": 6138177,
+        "recall": 0.585881807299142,
+        "normal_fpr": 0.035982454561037235,
+        "trusted_precision": 0.32901849718306886
+      },
+      "calibrated": {
+        "tp": 533591,
+        "positive": 2393295,
+        "fp": 164150,
+        "normal": 79470454,
+        "selected": 1398916,
+        "ignored_selected": 701175,
+        "recall": 0.22295245675940492,
+        "normal_fpr": 0.0020655475304067095,
+        "trusted_precision": 0.7647407849044273
+      }
+    },
+    "line": {
+      "pretrained": {
+        "tp": 11878,
+        "positive": 16975,
+        "fp": 26688,
+        "normal": 1243626,
+        "selected": 42962,
+        "ignored_selected": 4396,
+        "recall": 0.6997349042709867,
+        "normal_fpr": 0.02145982795470664,
+        "trusted_precision": 0.3079914950993103
+      },
+      "argmax": {
+        "tp": 15986,
+        "positive": 16975,
+        "fp": 28934,
+        "normal": 1243626,
+        "selected": 49554,
+        "ignored_selected": 4634,
+        "recall": 0.9417378497790869,
+        "normal_fpr": 0.02326583715683011,
+        "trusted_precision": 0.3558771148708816
+      },
+      "fixed05": {
+        "tp": 16281,
+        "positive": 16975,
+        "fp": 38435,
+        "normal": 1243626,
+        "selected": 59915,
+        "ignored_selected": 5199,
+        "recall": 0.9591163475699558,
+        "normal_fpr": 0.030905593803924974,
+        "trusted_precision": 0.29755464580744206
+      },
+      "calibrated": {
+        "tp": 14894,
+        "positive": 16975,
+        "fp": 16243,
+        "normal": 1243626,
+        "selected": 34567,
+        "ignored_selected": 3430,
+        "recall": 0.8774079528718703,
+        "normal_fpr": 0.013061000654537618,
+        "trusted_precision": 0.4783376690111443
+      },
+      "current": {
+        "tp": 16392,
+        "positive": 16975,
+        "selected_trusted": 18063,
+        "selected": 19820,
+        "normal_fp": 1123,
+        "normal": 1243626,
+        "recall": 0.9656553755522828,
+        "precision": 0.907490450091347,
+        "normal_fpr": 0.000903004601061734,
+        "normal_share": 0.05665993945509586,
+        "f1": 0.9356698441691877
+      }
+    }
+  },
+  "eomt_full_finetune": {
+    "status": "completed_research_only",
+    "updates": 2500,
+    "outputs": 264,
+    "reviewed": 26,
+    "report_sha256": "527cf878f4cd6515ef96d091d6dbc96d55f3be9642b4a47488f0b8eedf6799ee",
+    "endpoint_sha256": "16b3cc8c8d94380338559488ea9400241b9ad23837fb943fd31607373d31decf",
+    "production_changed": false,
+    "repair_inference": false,
+    "report": "docs/eomt_full_finetune_20261115.md",
+    "assessment": {
+      "cases": 167,
+      "sources": 19,
+      "current": {
+        "tp": 890204,
+        "positive": 2393295,
+        "fp": 131530,
+        "normal": 79470454,
+        "selected": 1926357,
+        "ignored_selected": 904623,
+        "recall": 0.371957489569819,
+        "normal_fpr": 0.0016550805158354828,
+        "trusted_precision": 0.8712678642386374
+      },
+      "pretrained": {
+        "tp": 249222,
+        "positive": 2393295,
+        "fp": 124992,
+        "normal": 79470454,
+        "selected": 3851979,
+        "ignored_selected": 3477765,
+        "recall": 0.10413342274980728,
+        "normal_fpr": 0.001572810946820563,
+        "trusted_precision": 0.6659879106607449
+      },
+      "argmax": {
+        "tp": 2086169,
+        "positive": 2393295,
+        "fp": 3812410,
+        "normal": 79470454,
+        "selected": 17274788,
+        "ignored_selected": 11376209,
+        "recall": 0.8716723178713865,
+        "normal_fpr": 0.04797267170513459,
+        "trusted_precision": 0.3536731473800724
+      },
+      "fixed05": {
+        "tp": 2148689,
+        "positive": 2393295,
+        "fp": 5313036,
+        "normal": 79470454,
+        "selected": 20969085,
+        "ignored_selected": 13507360,
+        "recall": 0.8977952989497743,
+        "normal_fpr": 0.06685548820445898,
+        "trusted_precision": 0.28796142983023365
+      },
+      "calibrated": {
+        "tp": 1201043,
+        "positive": 2393295,
+        "fp": 199971,
+        "normal": 79470454,
+        "selected": 3495451,
+        "ignored_selected": 2094437,
+        "recall": 0.5018365893047033,
+        "normal_fpr": 0.002516293665567835,
+        "trusted_precision": 0.8572669509369643
+      },
+      "partial_argmax": {
+        "tp": 1114363,
+        "positive": 2393295,
+        "fp": 1021443,
+        "normal": 79470454,
+        "selected": 5351242,
+        "ignored_selected": 3215436,
+        "recall": 0.46561873901880046,
+        "normal_fpr": 0.012853116455079016,
+        "trusted_precision": 0.5217529120154172
+      },
+      "partial_fixed05": {
+        "tp": 1402188,
+        "positive": 2393295,
+        "fp": 2859542,
+        "normal": 79470454,
+        "selected": 10399907,
+        "ignored_selected": 6138177,
+        "recall": 0.585881807299142,
+        "normal_fpr": 0.035982454561037235,
+        "trusted_precision": 0.32901849718306886
+      },
+      "partial_calibrated": {
+        "tp": 533591,
+        "positive": 2393295,
+        "fp": 164150,
+        "normal": 79470454,
+        "selected": 1398916,
+        "ignored_selected": 701175,
+        "recall": 0.22295245675940492,
+        "normal_fpr": 0.0020655475304067095,
+        "trusted_precision": 0.7647407849044273
+      }
+    },
+    "line": {
+      "pretrained": {
+        "tp": 11878,
+        "positive": 16975,
+        "fp": 26688,
+        "normal": 1243626,
+        "selected": 42962,
+        "ignored_selected": 4396,
+        "recall": 0.6997349042709867,
+        "normal_fpr": 0.02145982795470664,
+        "trusted_precision": 0.3079914950993103
+      },
+      "argmax": {
+        "tp": 16346,
+        "positive": 16975,
+        "fp": 11307,
+        "normal": 1243626,
+        "selected": 30936,
+        "ignored_selected": 3283,
+        "recall": 0.9629455081001472,
+        "normal_fpr": 0.009091961731260041,
+        "trusted_precision": 0.5911112718330742
+      },
+      "fixed05": {
+        "tp": 16456,
+        "positive": 16975,
+        "fp": 12244,
+        "normal": 1243626,
+        "selected": 32099,
+        "ignored_selected": 3399,
+        "recall": 0.9694256259204713,
+        "normal_fpr": 0.009845403682457588,
+        "trusted_precision": 0.5733797909407665
+      },
+      "calibrated": {
+        "tp": 14721,
+        "positive": 16975,
+        "fp": 4620,
+        "normal": 1243626,
+        "selected": 21792,
+        "ignored_selected": 2451,
+        "recall": 0.8672164948453608,
+        "normal_fpr": 0.0037149432385620755,
+        "trusted_precision": 0.761129207383279
+      },
+      "current": {
+        "tp": 16392,
+        "positive": 16975,
+        "selected_trusted": 18063,
+        "selected": 19820,
+        "normal_fp": 1123,
+        "normal": 1243626,
+        "recall": 0.9656553755522828,
+        "precision": 0.907490450091347,
+        "normal_fpr": 0.000903004601061734,
+        "normal_share": 0.05665993945509586,
+        "f1": 0.9356698441691877
+      },
+      "partial_argmax": {
+        "tp": 15986,
+        "positive": 16975,
+        "fp": 28934,
+        "normal": 1243626,
+        "selected": 49554,
+        "ignored_selected": 4634,
+        "recall": 0.9417378497790869,
+        "normal_fpr": 0.02326583715683011,
+        "trusted_precision": 0.3558771148708816
+      },
+      "partial_fixed05": {
+        "tp": 16281,
+        "positive": 16975,
+        "fp": 38435,
+        "normal": 1243626,
+        "selected": 59915,
+        "ignored_selected": 5199,
+        "recall": 0.9591163475699558,
+        "normal_fpr": 0.030905593803924974,
+        "trusted_precision": 0.29755464580744206
+      },
+      "partial_calibrated": {
+        "tp": 14894,
+        "positive": 16975,
+        "fp": 16243,
+        "normal": 1243626,
+        "selected": 34567,
+        "ignored_selected": 3430,
+        "recall": 0.8774079528718703,
+        "normal_fpr": 0.013061000654537618,
+        "trusted_precision": 0.4783376690111443
+      }
+    }
+  },
+  "eomt_full_repair": {
+    "completed": true,
+    "report_sha256": "da6465b0d864b45452ec994683051f27683c6992c82469bb57bc8c3f7e1255e7",
+    "outputs": 516,
+    "new_inferences": 254,
+    "passthrough": 4,
+    "baseline_reused": 258,
+    "reproduction_probes": 2,
+    "reviewed": 40,
+    "gallery_links_verified": 1112,
+    "quality_accepted": false,
+    "production_changed": false,
+    "report": "docs/eomt_full_repair_cfg1_20261115.md",
+    "all": {
+      "cases": 250,
+      "sources": 29,
+      "means": {
+        "input": {
+          "visible_damage_mse": 1679.7988530641999,
+          "all_damage_mse": 317.00694295415406,
+          "normal_mae": 0.0
+        },
+        "old": {
+          "visible_damage_mse": 876.0355263035136,
+          "all_damage_mse": 211.1320094611395,
+          "normal_mae": 0.055563382554753245
+        },
+        "new": {
+          "visible_damage_mse": 958.4764217845996,
+          "all_damage_mse": 221.88336842073582,
+          "normal_mae": 0.04059780670618524
+        }
+      },
+      "changes_pct": {
+        "visible_damage_mse": 9.410679476544793,
+        "all_damage_mse": 5.092244888416686,
+        "normal_mae": -26.934241870211252
+      },
+      "counts": {
+        "damage_worse": 171,
+        "normal_better": 119,
+        "both_no_worse": 36,
+        "damage_gain_normal_harm": 43,
+        "better_than_input": 236,
+        "damage_better": 78,
+        "normal_worse": 131,
+        "damage_equal": 1
+      },
+      "bootstrap": {
+        "visible_damage_mse": {
+          "sources": 29,
+          "resamples": 10000,
+          "mean_difference_95pct": [
+            -3.8695995022523313,
+            164.92371353865144
+          ],
+          "relative_change_pct_95pct": [
+            -0.4100209021110989,
+            21.28127539753057
+          ]
+        },
+        "normal_mae": {
+          "sources": 29,
+          "resamples": 10000,
+          "mean_difference_95pct": [
+            -0.039624982301744306,
+            0.003529332481305915
+          ],
+          "relative_change_pct_95pct": [
+            -51.11150199918405,
+            9.091406121697736
+          ]
+        }
+      }
+    },
+    "assessment": {
+      "cases": 167,
+      "sources": 19,
+      "means": {
+        "input": {
+          "visible_damage_mse": 1655.5105708571748,
+          "all_damage_mse": 318.0679502726337,
+          "normal_mae": 0.0
+        },
+        "old": {
+          "visible_damage_mse": 833.5312699727326,
+          "all_damage_mse": 199.97706855691925,
+          "normal_mae": 0.047611645346123645
+        },
+        "new": {
+          "visible_damage_mse": 944.7140004355327,
+          "all_damage_mse": 216.51974442960034,
+          "normal_mae": 0.0388577548351574
+        }
+      },
+      "changes_pct": {
+        "visible_damage_mse": 13.338759380489385,
+        "all_damage_mse": 8.272286413665753,
+        "normal_mae": -18.386028139392895
+      },
+      "counts": {
+        "damage_better": 46,
+        "normal_better": 77,
+        "both_no_worse": 20,
+        "damage_gain_normal_harm": 27,
+        "better_than_input": 159,
+        "damage_worse": 120,
+        "normal_worse": 90,
+        "damage_equal": 1
+      },
+      "bootstrap": {
+        "visible_damage_mse": {
+          "sources": 19,
+          "resamples": 10000,
+          "mean_difference_95pct": [
+            5.00219531265716,
+            202.79680977334158
+          ],
+          "relative_change_pct_95pct": [
+            0.5639737532575061,
+            27.852987638720187
+          ]
+        },
+        "normal_mae": {
+          "sources": 19,
+          "resamples": 10000,
+          "mean_difference_95pct": [
+            -0.02400686954022962,
+            0.005322807070163028
+          ],
+          "relative_change_pct_95pct": [
+            -38.39652182940951,
+            15.673837225992859
+          ]
+        }
+      }
+    }
+  },
+  "detector_fusion_20261116": {
+    "detector_report": "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\docs\\detector_fusion_20261116.md",
+    "repair_report": "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\docs\\fusion_repair_cfg1_20261116.md",
+    "training": {
+      "passed": true,
+      "updates": 2500,
+      "seconds": 557.8717731999932,
+      "teacher_state_hashes": [
+        "718a8560f31763e0cdc957b149a32e543984baff9b3ebfa5a8634f1ce7cbf6e4",
+        "0ff0b260deb332addb9598e05a308928e9ea00c7505ba76f229ec333ccdf96e5"
+      ],
+      "both_teachers_unchanged": true,
+      "both_teachers_no_grad": true,
+      "fp32_master_optimizer": true,
+      "bf16_fusion": true,
+      "trainable_parameters": 38482,
+      "peak_allocated_gib": 1.4506821632385254,
+      "final_loss": 0.5388745069503784,
+      "endpoint": "D:\\PhotoRevivalData\\experiments\\detector_fusion_20261116\\endpoint.pt",
+      "endpoint_sha256": "0daee0257f2c2032e146dff0dee615a74e3dad62f60ed0e91480589b1c39c712"
+    },
+    "detector": {
+      "all": {
+        "cases": 250,
+        "sources": 29,
+        "current": {
+          "tp": 1265466,
+          "positive": 3539088,
+          "fp": 248423,
+          "normal": 120350564,
+          "selected": 2962569,
+          "ignored_selected": 1448680,
+          "recall": 0.3575683905006036,
+          "normal_fpr": 0.002064161494083235,
+          "trusted_precision": 0.8359040854382322
+        },
+        "eomt": {
+          "tp": 1777374,
+          "positive": 3539088,
+          "fp": 316864,
+          "normal": 120350564,
+          "selected": 5350587,
+          "ignored_selected": 3256349,
+          "recall": 0.5022124343898767,
+          "normal_fpr": 0.0026328418369522557,
+          "trusted_precision": 0.8486972349847534
+        },
+        "fusion": {
+          "tp": 2220139,
+          "positive": 3539088,
+          "fp": 265613,
+          "normal": 120350564,
+          "selected": 5534278,
+          "ignored_selected": 3048526,
+          "recall": 0.6273195241259896,
+          "normal_fpr": 0.002206994227297514,
+          "trusted_precision": 0.8931458166381844
+        },
+        "fixed05": {
+          "tp": 3273444,
+          "positive": 3539088,
+          "fp": 4839024,
+          "normal": 120350564,
+          "selected": 24057860,
+          "ignored_selected": 15945392,
+          "recall": 0.9249399845383895,
+          "normal_fpr": 0.04020773845314094,
+          "trusted_precision": 0.40350778579342317
+        }
+      },
+      "light": {
+        "cases": 125,
+        "sources": 29,
+        "current": {
+          "tp": 670954,
+          "positive": 2228679,
+          "fp": 143085,
+          "normal": 60909532,
+          "selected": 1479542,
+          "ignored_selected": 665503,
+          "recall": 0.3010545708915461,
+          "normal_fpr": 0.002349139704439036,
+          "trusted_precision": 0.8242283232130156
+        },
+        "eomt": {
+          "tp": 1123764,
+          "positive": 2228679,
+          "fp": 167149,
+          "normal": 60909532,
+          "selected": 3070716,
+          "ignored_selected": 1779803,
+          "recall": 0.5042287381897528,
+          "normal_fpr": 0.002744217440383551,
+          "trusted_precision": 0.8705187723727316
+        },
+        "fusion": {
+          "tp": 1371790,
+          "positive": 2228679,
+          "fp": 153331,
+          "normal": 60909532,
+          "selected": 3157363,
+          "ignored_selected": 1632242,
+          "recall": 0.6155170843356087,
+          "normal_fpr": 0.0025173563966966617,
+          "trusted_precision": 0.8994630589966305
+        },
+        "fixed05": {
+          "tp": 2108520,
+          "positive": 2228679,
+          "fp": 2796858,
+          "normal": 60909532,
+          "selected": 13970707,
+          "ignored_selected": 9065329,
+          "recall": 0.9460851024306327,
+          "normal_fpr": 0.04591823164886573,
+          "trusted_precision": 0.4298384344692703
+        }
+      },
+      "dark": {
+        "cases": 125,
+        "sources": 29,
+        "current": {
+          "tp": 594512,
+          "positive": 1310409,
+          "fp": 105338,
+          "normal": 59441032,
+          "selected": 1483027,
+          "ignored_selected": 783177,
+          "recall": 0.4536843077237717,
+          "normal_fpr": 0.0017721428524323064,
+          "trusted_precision": 0.8494848896192041
+        },
+        "eomt": {
+          "tp": 653610,
+          "positive": 1310409,
+          "fp": 149715,
+          "normal": 59441032,
+          "selected": 2279871,
+          "ignored_selected": 1476546,
+          "recall": 0.4987832043278091,
+          "normal_fpr": 0.002518714681804313,
+          "trusted_precision": 0.8136308467930166
+        },
+        "fusion": {
+          "tp": 848349,
+          "positive": 1310409,
+          "fp": 112282,
+          "normal": 59441032,
+          "selected": 2376915,
+          "ignored_selected": 1416284,
+          "recall": 0.6473925316447002,
+          "normal_fpr": 0.0018889645119216638,
+          "trusted_precision": 0.8831164099430479
+        },
+        "fixed05": {
+          "tp": 1164924,
+          "positive": 1310409,
+          "fp": 2042166,
+          "normal": 59441032,
+          "selected": 10087153,
+          "ignored_selected": 6880063,
+          "recall": 0.8889774108694308,
+          "normal_fpr": 0.034356166629139276,
+          "trusted_precision": 0.3632339597579114
+        }
+      },
+      "assessment": {
+        "cases": 167,
+        "sources": 19,
+        "current": {
+          "tp": 890204,
+          "positive": 2393295,
+          "fp": 131530,
+          "normal": 79470454,
+          "selected": 1926357,
+          "ignored_selected": 904623,
+          "recall": 0.371957489569819,
+          "normal_fpr": 0.0016550805158354828,
+          "trusted_precision": 0.8712678642386374
+        },
+        "eomt": {
+          "tp": 1201043,
+          "positive": 2393295,
+          "fp": 199971,
+          "normal": 79470454,
+          "selected": 3495451,
+          "ignored_selected": 2094437,
+          "recall": 0.5018365893047033,
+          "normal_fpr": 0.002516293665567835,
+          "trusted_precision": 0.8572669509369643
+        },
+        "fusion": {
+          "tp": 1497286,
+          "positive": 2393295,
+          "fp": 148720,
+          "normal": 79470454,
+          "selected": 3503420,
+          "ignored_selected": 1857414,
+          "recall": 0.6256169841160408,
+          "normal_fpr": 0.0018713873208777692,
+          "trusted_precision": 0.9096479599709844
+        },
+        "fixed05": {
+          "tp": 2250451,
+          "positive": 2393295,
+          "fp": 2759228,
+          "normal": 79470454,
+          "selected": 15165362,
+          "ignored_selected": 10155683,
+          "recall": 0.9403149214785473,
+          "normal_fpr": 0.03472017411653393,
+          "trusted_precision": 0.4492205987649109
+        }
+      },
+      "calibration": {
+        "cases": 83,
+        "sources": 10,
+        "current": {
+          "tp": 375262,
+          "positive": 1145793,
+          "fp": 116893,
+          "normal": 40880110,
+          "selected": 1036212,
+          "ignored_selected": 544057,
+          "recall": 0.3275129102726234,
+          "normal_fpr": 0.002859410114111728,
+          "trusted_precision": 0.7624874277412603
+        },
+        "eomt": {
+          "tp": 576331,
+          "positive": 1145793,
+          "fp": 116893,
+          "normal": 40880110,
+          "selected": 1855136,
+          "ignored_selected": 1161912,
+          "recall": 0.5029974873297358,
+          "normal_fpr": 0.002859410114111728,
+          "trusted_precision": 0.8313777364892156
+        },
+        "fusion": {
+          "tp": 722853,
+          "positive": 1145793,
+          "fp": 116893,
+          "normal": 40880110,
+          "selected": 2030858,
+          "ignored_selected": 1191112,
+          "recall": 0.6308757340985676,
+          "normal_fpr": 0.002859410114111728,
+          "trusted_precision": 0.8607995751096165
+        },
+        "fixed05": {
+          "tp": 1022993,
+          "positive": 1145793,
+          "fp": 2079796,
+          "normal": 40880110,
+          "selected": 8892498,
+          "ignored_selected": 5789709,
+          "recall": 0.8928253183602972,
+          "normal_fpr": 0.05087549911191531,
+          "trusted_precision": 0.32970111728512635
+        }
+      },
+      "line": {
+        "cases": 6,
+        "sources": 4,
+        "current": {
+          "tp": 16392,
+          "positive": 16975,
+          "fp": 1123,
+          "normal": 1243626,
+          "selected": 19820,
+          "ignored_selected": 2305,
+          "recall": 0.9656553755522828,
+          "normal_fpr": 0.000903004601061734,
+          "trusted_precision": 0.935883528404225
+        },
+        "eomt": {
+          "tp": 14721,
+          "positive": 16975,
+          "fp": 4620,
+          "normal": 1243626,
+          "selected": 21792,
+          "ignored_selected": 2451,
+          "recall": 0.8672164948453608,
+          "normal_fpr": 0.0037149432385620755,
+          "trusted_precision": 0.761129207383279
+        },
+        "fusion": {
+          "tp": 16475,
+          "positive": 16975,
+          "fp": 507,
+          "normal": 1243626,
+          "selected": 19113,
+          "ignored_selected": 2131,
+          "recall": 0.9705449189985272,
+          "normal_fpr": 0.0004076788359201239,
+          "trusted_precision": 0.9701448592627487
+        },
+        "fixed05": {
+          "tp": 16946,
+          "positive": 16975,
+          "fp": 3791,
+          "normal": 1243626,
+          "selected": 23511,
+          "ignored_selected": 2774,
+          "recall": 0.9982916053019146,
+          "normal_fpr": 0.0030483441163179285,
+          "trusted_precision": 0.8171866711674785
+        }
+      },
+      "assessment_light": {
+        "cases": 83,
+        "sources": 19,
+        "current": {
+          "tp": 496413,
+          "positive": 1629105,
+          "fp": 63090,
+          "normal": 39327621,
+          "selected": 972809,
+          "ignored_selected": 413306,
+          "recall": 0.30471516568913604,
+          "normal_fpr": 0.0016042160292380767,
+          "trusted_precision": 0.8872392105136165
+        },
+        "eomt": {
+          "tp": 796972,
+          "positive": 1629105,
+          "fp": 101000,
+          "normal": 39327621,
+          "selected": 2098766,
+          "ignored_selected": 1200794,
+          "recall": 0.4892084917792285,
+          "normal_fpr": 0.0025681695823909613,
+          "trusted_precision": 0.8875243326072528
+        },
+        "fusion": {
+          "tp": 973700,
+          "positive": 1629105,
+          "fp": 80813,
+          "normal": 39327621,
+          "selected": 2099682,
+          "ignored_selected": 1045169,
+          "recall": 0.5976901427470912,
+          "normal_fpr": 0.002054866222393671,
+          "trusted_precision": 0.9233646242388667
+        },
+        "fixed05": {
+          "tp": 1529677,
+          "positive": 1629105,
+          "fp": 1498390,
+          "normal": 39327621,
+          "selected": 8936831,
+          "ignored_selected": 5908764,
+          "recall": 0.9389677154020152,
+          "normal_fpr": 0.03810019426295834,
+          "trusted_precision": 0.5051661670630141
+        }
+      },
+      "assessment_dark": {
+        "cases": 84,
+        "sources": 19,
+        "current": {
+          "tp": 393791,
+          "positive": 764190,
+          "fp": 68440,
+          "normal": 40142833,
+          "selected": 953548,
+          "ignored_selected": 491317,
+          "recall": 0.5153050942828354,
+          "normal_fpr": 0.0017049120574026252,
+          "trusted_precision": 0.8519355041094172
+        },
+        "eomt": {
+          "tp": 404071,
+          "positive": 764190,
+          "fp": 98971,
+          "normal": 40142833,
+          "selected": 1396685,
+          "ignored_selected": 893643,
+          "recall": 0.5287572462345752,
+          "normal_fpr": 0.0024654712336819877,
+          "trusted_precision": 0.8032549966006814
+        },
+        "fusion": {
+          "tp": 523586,
+          "positive": 764190,
+          "fp": 67907,
+          "normal": 40142833,
+          "selected": 1403738,
+          "ignored_selected": 812245,
+          "recall": 0.6851515984244756,
+          "normal_fpr": 0.0016916344693459976,
+          "trusted_precision": 0.8851939076202086
+        },
+        "fixed05": {
+          "tp": 720774,
+          "positive": 764190,
+          "fp": 1260838,
+          "normal": 40142833,
+          "selected": 6228531,
+          "ignored_selected": 4246919,
+          "recall": 0.9431869037804734,
+          "normal_fpr": 0.031408794690698585,
+          "trusted_precision": 0.363731144139216
+        }
+      }
+    },
+    "repair_all": {
+      "cases": 250,
+      "sources": 29,
+      "means": {
+        "input": {
+          "visible_damage_mse": 1679.7988530641999,
+          "all_damage_mse": 317.00694295415406,
+          "normal_mae": 0.0
+        },
+        "current": {
+          "visible_damage_mse": 876.0355263035136,
+          "all_damage_mse": 211.1320094611395,
+          "normal_mae": 0.055563382554753245
+        },
+        "eomt": {
+          "visible_damage_mse": 958.4764217845996,
+          "all_damage_mse": 221.88336842073582,
+          "normal_mae": 0.04059780670618524
+        },
+        "fusion": {
+          "visible_damage_mse": 683.239468378443,
+          "all_damage_mse": 184.32198040134972,
+          "normal_mae": 0.05323885408096781
+        }
+      },
+      "comparisons": {
+        "current": {
+          "changes_pct": {
+            "visible_damage_mse": -22.007789882516015,
+            "all_damage_mse": -12.698230423807132,
+            "normal_mae": -4.1835618475797425
+          },
+          "counts": {
+            "damage_better": 195,
+            "normal_better": 104,
+            "both_no_worse": 75,
+            "normal_worse": 145,
+            "damage_worse": 54,
+            "normal_equal": 1,
+            "damage_equal": 1
+          },
+          "bootstrap": {
+            "visible_damage_mse": {
+              "sources": 29,
+              "resamples": 10000,
+              "relative_change_pct_95pct": [
+                -26.57232952064853,
+                -17.11531783558201
+              ],
+              "mean_difference_95pct": [
+                -250.94519938916847,
+                -137.24095250772496
+              ]
+            },
+            "normal_mae": {
+              "sources": 29,
+              "resamples": 10000,
+              "relative_change_pct_95pct": [
+                -25.831707225821145,
+                26.46558960254773
+              ],
+              "mean_difference_95pct": [
+                -0.019732840325425802,
+                0.010847010602093341
+              ]
+            }
+          }
+        },
+        "eomt": {
+          "changes_pct": {
+            "visible_damage_mse": -28.71609015625959,
+            "all_damage_mse": -16.92843780348696,
+            "normal_mae": 31.137266764848782
+          },
+          "counts": {
+            "damage_better": 223,
+            "normal_worse": 137,
+            "both_no_worse": 97,
+            "damage_worse": 25,
+            "normal_better": 110,
+            "normal_equal": 3,
+            "damage_equal": 2
+          },
+          "bootstrap": {
+            "visible_damage_mse": {
+              "sources": 29,
+              "resamples": 10000,
+              "relative_change_pct_95pct": [
+                -34.05458553626197,
+                -23.538878397076754
+              ],
+              "mean_difference_95pct": [
+                -312.5869422389846,
+                -231.95668595262916
+              ]
+            },
+            "normal_mae": {
+              "sources": 29,
+              "resamples": 10000,
+              "relative_change_pct_95pct": [
+                6.033859895165331,
+                64.19990687676093
+              ],
+              "mean_difference_95pct": [
+                0.0025700577926932385,
+                0.02416706692666613
+              ]
+            }
+          }
+        }
+      }
+    },
+    "repair_assessment": {
+      "cases": 167,
+      "sources": 19,
+      "means": {
+        "input": {
+          "visible_damage_mse": 1655.5105708571748,
+          "all_damage_mse": 318.0679502726337,
+          "normal_mae": 0.0
+        },
+        "current": {
+          "visible_damage_mse": 833.5312699727326,
+          "all_damage_mse": 199.97706855691925,
+          "normal_mae": 0.047611645346123645
+        },
+        "eomt": {
+          "visible_damage_mse": 944.7140004355327,
+          "all_damage_mse": 216.51974442960034,
+          "normal_mae": 0.0388577548351574
+        },
+        "fusion": {
+          "visible_damage_mse": 673.1117085617142,
+          "all_damage_mse": 177.33267537786185,
+          "normal_mae": 0.04856100326374863
+        }
+      },
+      "comparisons": {
+        "current": {
+          "changes_pct": {
+            "visible_damage_mse": -19.24577603624472,
+            "all_damage_mse": -11.323494909923715,
+            "normal_mae": 1.9939615838171942
+          },
+          "counts": {
+            "damage_better": 127,
+            "normal_better": 70,
+            "both_no_worse": 50,
+            "normal_worse": 96,
+            "damage_worse": 39,
+            "normal_equal": 1,
+            "damage_equal": 1
+          },
+          "bootstrap": {
+            "visible_damage_mse": {
+              "sources": 19,
+              "resamples": 10000,
+              "relative_change_pct_95pct": [
+                -24.378643465300733,
+                -13.677962055288013
+              ],
+              "mean_difference_95pct": [
+                -221.55808781921664,
+                -102.72675770970554
+              ]
+            },
+            "normal_mae": {
+              "sources": 19,
+              "resamples": 10000,
+              "relative_change_pct_95pct": [
+                -17.092898350064004,
+                28.19244965174721
+              ],
+              "mean_difference_95pct": [
+                -0.010079098609963906,
+                0.010567837926106861
+              ]
+            }
+          }
+        },
+        "eomt": {
+          "changes_pct": {
+            "visible_damage_mse": -28.749684216451143,
+            "all_damage_mse": -18.098612278973867,
+            "normal_mae": 24.971201938337416
+          },
+          "counts": {
+            "damage_better": 150,
+            "normal_worse": 91,
+            "both_no_worse": 64,
+            "damage_worse": 16,
+            "normal_better": 74,
+            "normal_equal": 2,
+            "damage_equal": 1
+          },
+          "bootstrap": {
+            "visible_damage_mse": {
+              "sources": 19,
+              "resamples": 10000,
+              "relative_change_pct_95pct": [
+                -34.47164698299043,
+                -23.06501290437659
+              ],
+              "mean_difference_95pct": [
+                -317.4013879822873,
+                -214.9724814353373
+              ]
+            },
+            "normal_mae": {
+              "sources": 19,
+              "resamples": 10000,
+              "relative_change_pct_95pct": [
+                -1.5686952578111923,
+                63.294445003019774
+              ],
+              "mean_difference_95pct": [
+                -0.0006096414492007033,
+                0.02278025493723878
+              ]
+            }
+          }
+        }
+      }
+    },
+    "quality_accepted": false,
+    "production_changed": false
+  },
+  "thin_expansion_20261116": {
+    "report": "C:\\Users\\24211\\PycharmProjects\\PhotoRevival\\docs\\thin_expansion_20261116.md",
+    "completed": true,
+    "training": false,
+    "production_changed": false,
+    "quality_accepted": false,
+    "existing_cases": 250,
+    "new_cases": 120,
+    "new_photo_sources": 24,
+    "new_donors": 24,
+    "old_repair_outputs_verified": 750,
+    "new_repair_outputs_verified": 360,
+    "actual_new_inferences": 282,
+    "empty_mask_passthroughs": 78,
+    "reviewed": 92,
+    "report_sha256": "43716f15dbf1a1a75e61f612cc2378310b2f8d7c3367adecb5ea3a2c3e465489",
+    "gallery_sha256": "1a1df423ee71bbdcd73528cf90564879d8c738479e0589416d23627a3e6746f3"
+  }
+}

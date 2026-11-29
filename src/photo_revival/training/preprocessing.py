@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import gc
+import hashlib
 import importlib.util
+import json
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -15,9 +18,28 @@ from tqdm import tqdm
 
 from photo_revival.paths import THIRD_PARTY_DIR, WEIGHTS_DIR
 from photo_revival.training.common import Pair, log
+from photo_revival.training.manifest import file_sha256
 
 ConditionPair = tuple[Path, Path, str]
 TrainingSample = tuple[Path, Path, Path | None, str]
+
+
+@lru_cache(maxsize=16)
+def _weight_digest(path: str, size: int, modified_ns: int) -> str:
+    return file_sha256(path)
+
+
+def preprocessing_cache_key(input_path: str | Path, parameters: dict, weights_path: str | Path) -> str:
+    """Content-address caches so new data/configuration cannot reuse stale images."""
+    weights_path = Path(weights_path).resolve()
+    stat = weights_path.stat()
+    payload = {
+        "input_sha256": file_sha256(input_path),
+        "weights_sha256": _weight_digest(str(weights_path), stat.st_size, stat.st_mtime_ns),
+        "parameters": parameters,
+        "preprocessing_source_sha256": file_sha256(__file__),
+    }
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
 
 
 def _load_swinir(weights_path: str | Path | None, device: str):
@@ -87,11 +109,17 @@ def prepare_condition_images(
 
     cache_dir = Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    results = [(cache_dir / name, clean_path, name) for _, clean_path, name in pairs]
+    if not pairs:
+        return []
+    resolved_weights = Path(weights_path) if weights_path else WEIGHTS_DIR / "realesrgan_s4_swinir_100k.pth"
+    output_paths = [cache_dir / (preprocessing_cache_key(
+        degraded_path, {"mode": "swinir", "resolution": resolution, "format": "png"}, resolved_weights,
+    ) + ".png") for degraded_path, _, _ in pairs]
+    results = [(output_path, clean_path, name) for (_, clean_path, name), output_path in zip(pairs, output_paths)]
     pending = [
-        (degraded_path, cache_dir / name, name)
-        for degraded_path, _, name in pairs
-        if not (cache_dir / name).exists()
+        (degraded_path, output_path, name)
+        for (degraded_path, _, name), output_path in zip(pairs, output_paths)
+        if not output_path.exists()
     ]
     if not pending:
         log(f"Using {len(results)} cached SwinIR images from {cache_dir}")
@@ -101,7 +129,7 @@ def prepare_condition_images(
     model = _load_swinir(weights_path, device)
     for input_path, output_path, name in tqdm(pending, desc="SwinIR preprocessing"):
         image = Image.open(input_path).convert("RGB")
-        _run_swinir(model, image, resolution, device).save(output_path, quality=95)
+        _run_swinir(model, image, resolution, device).save(output_path, format="PNG")
     del model
     gc.collect()
     torch.cuda.empty_cache()
@@ -167,7 +195,12 @@ def prepare_masks(
 
     cache_dir = Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    paths = [cache_dir / f"{Path(name).stem}.png" for _, _, name in source_pairs]
+    if not source_pairs:
+        return []
+    checkpoint = THIRD_PARTY_DIR / "Bringing-Old-Photos-Back-to-Life" / "Global" / "checkpoints" / "detection" / "FT_Epoch_latest.pt"
+    paths = [cache_dir / (preprocessing_cache_key(
+        degraded_path, {"mode": "bopbtl", "threshold": 0.4, "short_side": 256}, checkpoint,
+    ) + ".png") for degraded_path, _, _ in source_pairs]
     pending = [
         (degraded_path, mask_path)
         for (degraded_path, _, _), mask_path in zip(source_pairs, paths)

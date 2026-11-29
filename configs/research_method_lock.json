@@ -1,0 +1,18 @@
+{
+  "schema": "photo_revival_method_lock_v1",
+  "date": "2026-11-10",
+  "method": "fixed detector -> original SDXL Inpainting + LoRA",
+  "base_model": "D:/PhotoRevivalData/models/sdxl-inpainting-0.1",
+  "base_revision": "115134f363124c53c7d878647567d04daf26e41e",
+  "base_audit_reference": "artifacts/evaluations/sdxl_legacy_repro_20261110/protocol.json",
+  "detector_config": "artifacts/evaluations/normal_texture_pilot_20261102/hard/detector.json",
+  "detector_config_sha256": "1107f76e588c7b4422ddf27df8eeda78769b32213f14148eaa6e68f4a99db71a",
+  "detector_checkpoint_sha256": "df7d8c152969399ebdfd5b23843ddbedd0ad02412f50d603a1fe9ef03cf8ec84",
+  "detector_threshold": 0.1,
+  "trainable": "LoRA only; backbone, VAE, text encoders and detector frozen",
+  "new_training_precision": "bf16",
+  "float32_components": ["trainable master parameters", "AdamW states", "loss reductions", "VAE encoding"],
+  "production_replacement_authorized": false,
+  "data_policy": "Data reuse and repartitioning allowed. Freeze source-disjoint splits per experiment. Development validation is not a final blind test.",
+  "change_policy": "Only a subsequent explicit user instruction can change the method or base. Rank, sampling and resolution remain experiment choices."
+}

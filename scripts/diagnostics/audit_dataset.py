@@ -250,6 +250,25 @@ def create_visual_samples() -> None:
     ]
     save_sheet(archive_rows, REPORT_DIR / "configured_training_pairs.jpg", ["Clean target", "Training input"])
 
+    # Deterministic full review pages complement the random overview. They are
+    # intentionally pair-aligned so watermarks, pre-existing damage, and
+    # implausible synthetic changes can be judged without opening 292 files.
+    page_size = 20
+    for page_index in range(0, len(archive_clean), page_size):
+        page = archive_clean[page_index:page_index + page_size]
+        rows = []
+        for clean in page:
+            with Image.open(clean) as source:
+                width, height = source.size
+            rows.append((f"{clean.stem} | {width}x{height}", [
+                clean, archive / "Train_Input_Degraded" / clean.name,
+            ]))
+        save_sheet(
+            rows,
+            REPORT_DIR / f"configured_training_pairs_all_{page_index // page_size + 1:02d}.jpg",
+            ["Clean target", "Training input"],
+        )
+
     mask_paths = {path.name: path for path in (ARTIFACTS_DIR / "cache" / "bopbtl_masks").rglob("*.jpg")}
     mask_rows = [
         (

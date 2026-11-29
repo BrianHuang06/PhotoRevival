@@ -1,235 +1,118 @@
-# 尘拂光回（PhotoRevival）API 接口文档
+# PhotoRevival API
 
-## 基本信息
+> 2026-11-06 文档核对（运行方案自11月3日起未变）：网页与检测预览统一使用 hard 检测器（固定阈值 0.1）＋Telea＋A。`mildEnhancement` 为布尔值，默认 true；`blendFactor` 默认 1，0 返回原图。quick/fine 均使用同一修复模型；enhance_only 只做温和增强，不做超分辨率。增强在原图尺寸计算，与历史最长 1024 的展示图可能略有差别。`stage1_url` 现在是增强前的 A 修复图。
+> 旧 `strength/steps/seed/guidanceScale/detectionSensitivity` 字段仅兼容接收与校验，不参与新算法；检测预览返回实际 `threshold: 0.1`。以下说明已按当前实现更新；本次只核对源码与文档，没有重新运行接口测试。
 
-- 默认服务地址：`http://localhost:5000`
-- 接口前缀：`/api`
-- 数据格式：除文件上传外，均使用 JSON
-- 任务执行方式：异步
+默认地址 `http://localhost:5000`。除上传使用 multipart 外，请求/响应均为 JSON。修复在后台执行；检测预览同步返回。先上传，再检测或修复，最后轮询任务。
 
-一次完整修复通常按以下顺序调用：
+## 服务与上传
 
-```text
-POST /api/upload
-       ↓
-POST /api/detect（可选）
-       ↓
-POST /api/restore
-       ↓
-GET /api/task/{task_id}（轮询）
-       ↓
-GET /api/images/{filename}
-```
+`GET /api/status` 返回 `status`、`pipeline_loaded`、`active_tasks`、`cuda_available`。`pipeline_loaded=true` 表示流水线对象已建立，不能据此推断检测器及A权重均已加载；仅增强也会建立流水线。
 
-## 服务状态
-
-### `GET /api/status`
-
-检查后端、CUDA 和当前任务状态。
-
-```json
-{
-  "status": "ok",
-  "pipeline_loaded": false,
-  "active_tasks": 0,
-  "cuda_available": true
-}
-```
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `status` | string | 服务状态 |
-| `pipeline_loaded` | boolean | 修复模型是否已加载 |
-| `active_tasks` | number | 正在检测或修复的任务数量 |
-| `cuda_available` | boolean | PyTorch 是否检测到 CUDA |
-
-## 上传图片
-
-### `POST /api/upload`
-
-使用 `multipart/form-data` 上传图片，文件字段名必须为 `file`。支持 `.jpg`、`.jpeg`、`.png`、`.bmp`。
+`POST /api/upload` 的文件字段必须是 `file`，支持 JPG/JPEG/PNG/BMP：
 
 ```powershell
 curl.exe -X POST -F "file=@example.jpg" http://localhost:5000/api/upload
 ```
 
-响应示例：
+上传后先解码、应用 EXIF 方向并转换为 RGB PNG 工作副本；无法解码返回 400。响应包含：
 
 ```json
 {
-  "id": "task_1710000000_a1b2c3",
+  "id": "task_123_a1b2c3",
   "filename": "example.jpg",
-  "original_url": "/api/images/task_1710000000_a1b2c3.jpg",
+  "original_url": "/api/images/task_123_a1b2c3.png",
   "mode": "quick",
   "status": "idle",
   "progress": 0,
-  "created_at": "2026-07-19T10:00:00",
   "width": 1024,
   "height": 768,
-  "file_size": 245760,
-  "params": {
-    "mode": "quick",
-    "strength": 0.35,
-    "guidanceScale": 7.5,
-    "steps": 25,
-    "seed": 42,
-    "blendFactor": 0.8
-  }
+  "file_size": 245760
 }
 ```
 
-## 检测划痕
+实际响应还含 `created_at` 和默认 `params`；`file_size` 是保存后的 PNG 字节数，`filename` 保留用户上传文件名。
 
-### `POST /api/detect`
+## 检测预览
+
+`POST /api/detect`：
+
+```json
+{"task_id":"task_123_a1b2c3","sensitivity":0.5}
+```
+
+`sensitivity`范围0–1、默认0.5，仅兼容接收、校验和保存，不改变当前检测阈值。预览和修复调用`CurrentRestorationPipeline`，统一使用hard010检测器、固定阈值0.1和原图坐标。无需助手破损标注；仍可能误选头发、衣缝、文字、边框并漏检部分损伤。
+
+```json
+{"mask_url":"/api/images/task_123_a1b2c3_ab12cd34_detect_mask.png","coverage":3.27,"detector":"hard010-telea-A-mild-20261103","threshold":0.1,"mask_origin":"automatic_algorithm","scope":"thin_scratch_candidates"}
+```
+
+`coverage`是候选面积百分比，不是准确率。返回原尺寸二值mask，255为候选、0为其他区域。
+
+## 修复请求与生效参数
+
+`POST /api/restore`：
+
+```json
+{"task_id":"task_123_a1b2c3","mode":"fine","mildEnhancement":true,"blendFactor":1.0}
+```
+
+| 参数 | 默认值/范围 | 实际作用 |
+|---|---|---|
+| `task_id` | 必填非空字符串 | 已上传任务 |
+| `mode` | 任务已有模式，否则quick | quick/fine使用同一修复模型；enhance_only仅温和增强 |
+| `mildEnhancement` | true；布尔值 | 修复后是否做全图温和增强；enhance_only始终增强 |
+| `blendFactor` | 1；0–1 | 原图与处理图混合，0返回原图 |
+| `strength` | 0.35；0–1 | 仅兼容校验，不影响算法 |
+| `guidanceScale` | 7.5；1–20 | 仅兼容校验，不影响算法 |
+| `steps` | 25；整数1–100 | 仅兼容校验，不影响算法 |
+| `seed` | 42；整数0–4294967295 | 仅兼容校验，不影响算法 |
+| `detectionSensitivity` | 已保存值，否则0.5；0–1 | 仅兼容校验，实际阈值固定0.1 |
+
+数值参数必须是有限JSON数字，不能使用字符串或布尔值；`mildEnhancement`必须是布尔值。省略`mode`沿用任务模式，省略检测灵敏度沿用保存值，其他参数使用表中默认值。
+
+quick/fine执行自动检测→Telea→A，可选温和增强；不调用SwinIR或SDXL。enhance_only不检测、不修补、不做超分辨率，返回全黑mask。`strength=0`不关闭A修复；需要原图结果时用`blendFactor=0`。
+
+保持原图宽高及输出尺寸。A修复阶段只写自动掩码，掩码外像素不变；启用全图增强后不承诺这一性质。当前权重路径见[保留方案](current_retained_scheme.json)，旧扩散权重不是运行依赖。
+
+提交成功：
+
+```json
+{"task_id":"task_123_a1b2c3","status":"pending"}
+```
+
+后台模型任务串行执行。同一任务处理中再次提交返回 409；重新提交已结束任务会清除旧结果地址和错误状态，每次输出使用新文件名。
+
+## 任务、图片与历史
+
+`GET /api/task/{task_id}` 查询状态：`idle`、`pending`、`detecting`、`processing`、`completed` 或 `error`。阶段进度是工作流程提示，不是剩余时间预测。失败时读取 `error`。
+
+完成响应含：
 
 ```json
 {
-  "task_id": "task_1710000000_a1b2c3",
-  "sensitivity": 0.5
+  "id":"task_123_a1b2c3",
+  "status":"completed",
+  "progress":100,
+  "restored_url":"/api/images/task_123_a1b2c3_ab12cd34_restored.png",
+  "result_url":"/api/images/task_123_a1b2c3_ab12cd34_restored.png",
+  "mask_url":"/api/images/task_123_a1b2c3_ab12cd34_mask.png",
+  "stage1_url":"/api/images/task_123_a1b2c3_ab12cd34_stage1.png"
 }
 ```
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
-| --- | --- | --- | --- | --- |
-| `task_id` | string | 是 | - | 上传接口返回的任务编号 |
-| `sensitivity` | number | 否 | `0.5` | 传统检测器使用的灵敏度 |
+`restored_url` 与兼容字段 `result_url` 指向同一 PNG。`stage1_url` 在当前 API 中指 **温和增强前的A修复图**，不是旧SwinIR增强图。使用返回的地址获取图片，不自行猜文件名。
 
-如果根目录存在 `scratch_classifier_v2.pkl`，后端会优先使用学习型检测器；否则使用内置的传统划痕检测器。
+| 接口 | 行为 |
+|---|---|
+| `GET /api/images/{filename}` | 读取上传工作副本、mask 或结果 |
+| `GET /api/history` | `{"tasks":[...]}`，最多 50 条；字段与任务查询一致 |
+| `DELETE /api/history/{task_id}` | 删除任务记录，保留图片；运行中的任务返回 409 |
 
-```json
-{
-  "mask_url": "/api/images/task_1710000000_a1b2c3_detect_mask.png",
-  "coverage": 3.27
-}
-```
+历史文件最多保留 100 条，更新使用锁和临时文件替换。通过 `python -m photo_revival.api.server` 启动时读取历史：已完成任务继续显示已完成及原结果；重启前尚在等待/处理的任务标为 `error`，提示重新提交，不自动恢复计算。不要只保留 `history.json` 而删除配套 uploads/results 文件。
 
-`coverage` 表示遮罩覆盖图片的百分比。
+## 错误与部署边界
 
-## 提交修复任务
+错误形式为 `{"error":"说明"}`。400 表示请求或图片无效，404 表示任务/文件不存在，409 表示任务状态冲突，500 表示加载或处理异常。上传原图缺失时修复直接返回 404，不启动模型任务。
 
-### `POST /api/restore`
-
-```json
-{
-  "task_id": "task_1710000000_a1b2c3",
-  "mode": "fine",
-  "strength": 0.35,
-  "guidanceScale": 7.5,
-  "steps": 25,
-  "seed": 42,
-  "blendFactor": 0.8
-}
-```
-
-| 参数 | 类型 | 必填 | 默认值 | 当前作用 |
-| --- | --- | --- | --- | --- |
-| `task_id` | string | 是 | - | 要处理的任务编号 |
-| `mode` | string | 否 | `quick` | 决定两阶段修复强度 |
-| `strength` | number | 否 | `0.35` | `fine` 模式下参与强度计算 |
-| `seed` | number | 否 | `42` | 控制生成结果的随机种子 |
-| `guidanceScale` | number | 否 | `7.5` | 当前保存该字段，但尚未传入流水线 |
-| `steps` | number | 否 | `25` | 当前保存该字段，但尚未传入流水线 |
-| `blendFactor` | number | 否 | `0.8` | 当前保存该字段，但尚未传入流水线 |
-
-模式对应的实际强度：
-
-| 模式 | 第一阶段强度 | 第二阶段强度 |
-| --- | --- | --- |
-| `quick` | `0.6` | `0.1` |
-| `fine` | `strength + 0.2`，限制在 `0.3` 至 `1.0` | `strength` |
-| 其他值 | `0.5` | `0.05` |
-
-```json
-{
-  "task_id": "task_1710000000_a1b2c3",
-  "status": "processing"
-}
-```
-
-接口返回后，修复会在后台线程执行，客户端需要继续轮询任务状态。
-
-## 查询任务
-
-### `GET /api/task/{task_id}`
-
-```powershell
-curl.exe http://localhost:5000/api/task/task_1710000000_a1b2c3
-```
-
-完成后响应会包含结果地址：
-
-```json
-{
-  "id": "task_1710000000_a1b2c3",
-  "status": "completed",
-  "progress": 100,
-  "result_url": "/api/images/task_1710000000_a1b2c3_restored.jpg",
-  "mask_url": "/api/images/task_1710000000_a1b2c3_mask.png",
-  "stage1_url": "/api/images/task_1710000000_a1b2c3_stage1.jpg",
-  "completed_at": "2026-07-19T10:05:00"
-}
-```
-
-| 状态 | 说明 |
-| --- | --- |
-| `idle` | 已上传，尚未开始 |
-| `pending` | 已提交，等待后台执行 |
-| `detecting` | 正在准备或检测 |
-| `processing` | 正在执行修复 |
-| `completed` | 处理完成 |
-| `error` | 处理失败，可读取 `error` 字段 |
-
-## 历史记录
-
-### `GET /api/history`
-
-返回最多 50 条历史记录：
-
-```json
-{
-  "tasks": []
-}
-```
-
-### `DELETE /api/history/{task_id}`
-
-```powershell
-curl.exe -X DELETE http://localhost:5000/api/history/task_1710000000_a1b2c3
-```
-
-```json
-{
-  "success": true
-}
-```
-
-此操作只删除内存和 `artifacts/api/history.json` 中的记录，不会删除对应图片。
-
-## 获取图片
-
-### `GET /api/images/{filename}`
-
-用于读取上传图片、检测遮罩和修复结果。文件名由其他接口返回，不建议客户端自行拼接。
-
-## 错误响应
-
-```json
-{
-  "error": "Task not found"
-}
-```
-
-| 状态码 | 说明 |
-| --- | --- |
-| `400` | 缺少文件、文件类型不支持或请求参数有误 |
-| `404` | 任务或图片不存在 |
-| `409` | 同一任务已在处理中 |
-| `500` | 模型加载、检测或修复过程发生异常 |
-
-## 当前限制
-
-- 服务没有登录、权限控制和请求限流，仅适合本地或受信任网络。
-- 任务状态主要保存在进程内存中，重启后会从历史文件恢复为 `idle`。
-- 后台任务使用线程执行，没有独立任务队列，不适合高并发部署。
-- 历史记录使用单个 JSON 文件保存，并发写入能力有限。
-- `guidanceScale`、`steps` 和 `blendFactor` 是预留参数，当前尚未影响实际流水线。
+服务当前无认证与限流，使用单进程内存状态、后台线程和本地 JSON 历史；适合本地或受信任网络，不提供分布式队列和跨进程 GPU 协调。开发跨域允许 `http://localhost:5173`。
