@@ -1,0 +1,38 @@
+[
+  {
+    "file": "archive-photo.jpg",
+    "source_file": "../images/0018.png",
+    "original_width": 2000,
+    "original_height": 1452,
+    "width": 1400,
+    "height": 1016,
+    "license": "Public domain",
+    "title": "The Nine Sovereigns at Windsor for the funeral of King Edward VII.jpg；1910年历史合影原版（保留此张）",
+    "source_url": "https://commons.wikimedia.org/wiki/File:The_Nine_Sovereigns_at_Windsor_for_the_funeral_of_King_Edward_VII.jpg",
+    "rights_url": ""
+  },
+  {
+    "file": "portrait.jpg",
+    "source_file": "../images/0001.png",
+    "original_width": 1909,
+    "original_height": 2560,
+    "width": 522,
+    "height": 700,
+    "license": "CC0",
+    "title": "Alexandre Dumas père (1802–1870)",
+    "source_url": "https://clevelandart.org/art/1983.198",
+    "rights_url": "https://www.clevelandart.org/open-access"
+  },
+  {
+    "file": "landscape.jpg",
+    "source_file": "../images/0003.png",
+    "original_width": 2560,
+    "original_height": 1870,
+    "width": 700,
+    "height": 511,
+    "license": "CC0",
+    "title": "The Bridge of Palalda (near Amelieles-Bains) ",
+    "source_url": "https://clevelandart.org/art/1987.130",
+    "rights_url": "https://www.clevelandart.org/open-access"
+  }
+]

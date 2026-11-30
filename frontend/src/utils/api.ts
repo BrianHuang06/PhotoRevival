@@ -16,7 +16,7 @@ export interface TaskInfo {
   height?: number;
   file_size?: number;
   error?: string;
-  params?: RestoreParams;
+  params?: Partial<RestoreParams>;
 }
 
 export interface RestoreParams {
@@ -34,65 +34,98 @@ export interface ServerStatus {
   pipeline_loaded: boolean;
   active_tasks: number;
   cuda_available: boolean;
+  capabilities?: { enhancement: boolean; detection: boolean; restoration: boolean };
+  model_issues?: string[];
+}
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
 }
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const url = `${API_BASE}${path}`;
-  const res = await fetch(url, {
-    headers: {
-      "Accept": "application/json",
-      ...options?.headers,
-    },
-    ...options,
-  });
-
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(body.error || `HTTP ${res.status}`);
+  const headers = new Headers(options?.headers);
+  headers.set("Accept", "application/json");
+  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  const content = await res.text();
+  let body: unknown;
+  try {
+    body = JSON.parse(content);
+  } catch {
+    throw new ApiError(
+      res.ok
+        ? "服务未返回有效数据，请检查修复服务连接。"
+        : `服务请求失败（HTTP ${res.status}），请检查修复服务连接。`,
+      res.status,
+    );
   }
-
-  return res.json();
+  if (!res.ok) {
+    const message =
+      body && typeof body === "object" && "error" in body
+        ? String(body.error)
+        : `服务请求失败（HTTP ${res.status}）`;
+    throw new ApiError(message, res.status);
+  }
+  return body as T;
 }
 
 export const api = {
-  upload(file: File): Promise<TaskInfo> {
+  upload(file: File, signal?: AbortSignal): Promise<TaskInfo> {
     const form = new FormData();
     form.append("file", file);
-    return request<TaskInfo>("/upload", {
-      method: "POST",
-      body: form,
-    });
+    return request("/upload", { method: "POST", body: form, signal });
   },
 
-  detect(taskId: string, sensitivity = 0.5): Promise<{ mask_url: string; coverage: number }> {
+  detect(
+    taskId: string,
+    sensitivity = 0.5,
+    signal?: AbortSignal,
+  ): Promise<{ mask_url: string; coverage: number }> {
     return request("/detect", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ task_id: taskId, sensitivity }),
+      signal,
     });
   },
 
-  restore(taskId: string, params: RestoreParams): Promise<{ task_id: string; status: string }> {
+  restore(
+    taskId: string,
+    params: RestoreParams,
+    signal?: AbortSignal,
+  ): Promise<{ task_id: string; status: string }> {
     return request("/restore", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ task_id: taskId, ...params }),
+      signal,
     });
   },
 
-  getTask(taskId: string): Promise<TaskInfo> {
-    return request(`/task/${taskId}`);
+  getTask(taskId: string, signal?: AbortSignal): Promise<TaskInfo> {
+    return request(`/task/${encodeURIComponent(taskId)}`, { signal });
   },
 
-  getHistory(): Promise<{ tasks: TaskInfo[] }> {
-    return request("/history");
+  getHistory(signal?: AbortSignal): Promise<{ tasks: TaskInfo[] }> {
+    return request("/history", { signal });
   },
 
-  deleteHistory(taskId: string): Promise<{ success: boolean }> {
-    return request(`/history/${taskId}`, { method: "DELETE" });
+  deleteHistory(
+    taskId: string,
+    signal?: AbortSignal,
+  ): Promise<{ success: boolean }> {
+    return request(`/history/${encodeURIComponent(taskId)}`, {
+      method: "DELETE",
+      signal,
+    });
   },
 
-  getStatus(): Promise<ServerStatus> {
-    return request("/status");
+  getStatus(signal?: AbortSignal): Promise<ServerStatus> {
+    return request("/status", { signal });
   },
 };

@@ -255,11 +255,12 @@ def upload():
         "file_size": os.path.getsize(filepath),
         "params": {
             "mode": "quick",
+            "mildEnhancement": True,
             "strength": 0.35,
             "guidanceScale": 7.5,
             "steps": 25,
             "seed": 42,
-            "blendFactor": 0.8,
+            "blendFactor": 1.0,
         },
     }
 
@@ -422,8 +423,57 @@ def serve_image(filename):
     return jsonify({"error": "Image not found"}), 404
 
 
+def model_file_status():
+    """Report required file readiness without loading models or checking quality."""
+    from photo_revival.current_restoration import CONFIG, HEAD
+
+    def display_path(path):
+        resolved = path.resolve()
+        try:
+            return resolved.relative_to(PROJECT_ROOT.resolve()).as_posix()
+        except ValueError:
+            return resolved.as_posix()
+
+    issues = []
+    config_path, head_path = Path(CONFIG), Path(HEAD)
+    detection_ready = False
+    if not config_path.is_file():
+        issues.append(f"检测配置缺失：{display_path(config_path)}")
+    else:
+        try:
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            issues.append(f"检测配置无法读取或解析：{display_path(config_path)}")
+        else:
+            if not isinstance(config, dict):
+                issues.append(f"检测配置必须是 JSON 对象：{display_path(config_path)}")
+            else:
+                detection_ready = True
+                for key, label in (("checkpoint", "检测权重"), ("protocol", "检测协议")):
+                    value = config.get(key)
+                    if not isinstance(value, str) or not value.strip():
+                        detection_ready = False
+                        issues.append(f"检测配置缺少有效的 {key} 路径：{display_path(config_path)}")
+                        continue
+                    # NativeZoo reads these paths relative to the process cwd.
+                    dependency = Path(value)
+                    if not dependency.is_file():
+                        detection_ready = False
+                        issues.append(f"{label}缺失：{display_path(dependency)}")
+
+    head_ready = head_path.is_file()
+    if not head_ready:
+        issues.append(f"修复权重缺失：{display_path(head_path)}")
+    return {
+        "enhancement": True,
+        "detection": detection_ready,
+        "restoration": detection_ready and head_ready,
+    }, issues
+
+
 @app.route("/api/status", methods=["GET"])
 def server_status():
+    capabilities, model_issues = model_file_status()
     with task_lock:
         active_tasks = sum(
             1 for task in task_status.values() if task.get("status") in ACTIVE_STATUSES
@@ -433,6 +483,8 @@ def server_status():
         "pipeline_loaded": pipeline is not None,
         "active_tasks": active_tasks,
         "cuda_available": __import__("torch").cuda.is_available(),
+        "capabilities": capabilities,
+        "model_issues": model_issues,
     })
 
 

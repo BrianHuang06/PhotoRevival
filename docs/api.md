@@ -1,13 +1,16 @@
 # PhotoRevival API
 
-> 2026-11-06 文档核对（运行方案自11月3日起未变）：网页与检测预览统一使用 hard 检测器（固定阈值 0.1）＋Telea＋A。`mildEnhancement` 为布尔值，默认 true；`blendFactor` 默认 1，0 返回原图。quick/fine 均使用同一修复模型；enhance_only 只做温和增强，不做超分辨率。增强在原图尺寸计算，与历史最长 1024 的展示图可能略有差别。`stage1_url` 现在是增强前的 A 修复图。
-> 旧 `strength/steps/seed/guidanceScale/detectionSensitivity` 字段仅兼容接收与校验，不参与新算法；检测预览返回实际 `threshold: 0.1`。以下说明已按当前实现更新；本次只核对源码与文档，没有重新运行接口测试。
+网页与检测预览统一使用 hard 检测器（固定阈值 0.1）＋Telea＋A。`mildEnhancement` 为布尔值，默认 true；`blendFactor` 默认 1，0 返回原图。quick/fine 使用同一修复模型；enhance_only 在原尺寸上执行温和增强。`stage1_url` 表示温和增强前的 A 修复图。
+
+`strength/steps/seed/guidanceScale/detectionSensitivity` 字段用于兼容接收与校验，算法使用固定设置。检测预览返回实际 `threshold: 0.1`。
 
 默认地址 `http://localhost:5000`。除上传使用 multipart 外，请求/响应均为 JSON。修复在后台执行；检测预览同步返回。先上传，再检测或修复，最后轮询任务。
 
 ## 服务与上传
 
-`GET /api/status` 返回 `status`、`pipeline_loaded`、`active_tasks`、`cuda_available`。`pipeline_loaded=true` 表示流水线对象已建立，不能据此推断检测器及A权重均已加载；仅增强也会建立流水线。
+`GET /api/status` 返回 `status`、`pipeline_loaded`、`active_tasks`、`cuda_available`、`capabilities` 和 `model_issues`。`pipeline_loaded=true` 表示流水线对象已建立；仅增强也会建立流水线。
+
+`capabilities` 包含 `enhancement`、`detection` 和 `restoration` 三个布尔值。增强可独立运行；检测需要可解析的检测配置及其引用的权重和协议文件；修复还需要 A 权重。`model_issues` 给出文件检查中发现的问题。检查只读取配置和文件是否存在，实际处理请求执行权重完整性校验和模型计算。
 
 `POST /api/upload` 的文件字段必须是 `file`，支持 JPG/JPEG/PNG/BMP：
 

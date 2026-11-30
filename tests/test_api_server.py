@@ -2,6 +2,8 @@
 
 import inspect
 import io
+import json
+import os
 import tempfile
 import threading
 import unittest
@@ -100,6 +102,11 @@ class ApiServerTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         task = response.get_json()
         self.assertEqual((task["width"], task["height"]), (40, 80))
+        defaults = server.restoration_params({}, task)
+        self.assertIs(task["params"]["mildEnhancement"], True)
+        self.assertEqual(task["params"]["blendFactor"], 1.0)
+        for key, value in task["params"].items():
+            self.assertEqual(value, defaults[key])
         image_response = self.client.get(task["original_url"])
         self.addCleanup(image_response.close)
         self.assertEqual(image_response.mimetype, "image/png")
@@ -199,6 +206,80 @@ class ApiServerTests(unittest.TestCase):
         with patch("torch.cuda.is_available", return_value=False):
             self.assertEqual(self.client.get("/api/status").get_json()["active_tasks"], 1)
         self.assertEqual(server.load_history()[0]["status"], "pending")
+
+    def test_status_reports_missing_model_files_without_loading_models(self):
+        root = Path(self.temporary.name)
+        with (
+            patch("photo_revival.current_restoration.CONFIG", root / "config/detector.json"),
+            patch("photo_revival.current_restoration.HEAD", root / "models/head.pt"),
+            patch.object(server, "PROJECT_ROOT", root),
+            patch.object(server, "get_pipeline") as get_pipeline,
+            patch("photo_revival.current_restoration.CurrentRestorationPipeline") as construct,
+            patch("torch.load") as load,
+        ):
+            response = self.client.get("/api/status")
+        self.assertEqual(response.status_code, 200)
+        status = response.get_json()
+        self.assertEqual(status["capabilities"], {
+            "enhancement": True, "detection": False, "restoration": False,
+        })
+        self.assertEqual(status["model_issues"], [
+            "检测配置缺失：config/detector.json", "修复权重缺失：models/head.pt",
+        ])
+        self.assertFalse(status["pipeline_loaded"])
+        get_pipeline.assert_not_called()
+        construct.assert_not_called()
+        load.assert_not_called()
+
+    def test_status_checks_config_dependencies_as_files_without_loading_or_hashing(self):
+        root = Path(self.temporary.name)
+        config = root / "config/detector.json"
+        config.parent.mkdir()
+        checkpoint, protocol, head = (root / name for name in ("detector.pt", "protocol.json", "head.pt"))
+        checkpoint.write_bytes(b"file readiness only")
+        protocol.write_text("{}", encoding="utf-8")
+        head.write_bytes(b"file readiness only")
+        previous_cwd = Path.cwd()
+        self.addCleanup(os.chdir, previous_cwd)
+        os.chdir(root)
+        with (
+            patch("photo_revival.current_restoration.CONFIG", config),
+            patch("photo_revival.current_restoration.HEAD", head),
+            patch.object(server, "PROJECT_ROOT", root),
+            patch.object(server, "get_pipeline") as get_pipeline,
+            patch("photo_revival.native_zoo_detection._load") as detector_load,
+            patch("photo_revival.current_restoration.sha256") as head_hash,
+            patch("photo_revival.detector_zoo_models.sha") as detector_hash,
+            patch("torch.load") as load,
+        ):
+            for contents, detection, expected_issue in (
+                ("invalid JSON", False, "检测配置无法读取或解析：config/detector.json"),
+                ("[]", False, "检测配置必须是 JSON 对象：config/detector.json"),
+                (json.dumps({"protocol": "protocol.json"}), False,
+                 "检测配置缺少有效的 checkpoint 路径：config/detector.json"),
+                (json.dumps({"checkpoint": "missing.pt", "protocol": "protocol.json"}), False,
+                 "检测权重缺失：missing.pt"),
+                (json.dumps({"checkpoint": "detector.pt", "protocol": "missing.json"}), False,
+                 "检测协议缺失：missing.json"),
+                (json.dumps({"checkpoint": "detector.pt", "protocol": "protocol.json"}), True, None),
+            ):
+                with self.subTest(contents=contents):
+                    config.write_text(contents, encoding="utf-8")
+                    response = self.client.get("/api/status")
+                    self.assertEqual(response.status_code, 200)
+                    status = response.get_json()
+                    self.assertEqual(status["capabilities"], {
+                        "enhancement": True, "detection": detection, "restoration": detection,
+                    })
+                    self.assertEqual(status["model_issues"], [expected_issue] if expected_issue else [])
+            head.unlink()
+            status = self.client.get("/api/status").get_json()
+            self.assertEqual(status["capabilities"], {
+                "enhancement": True, "detection": True, "restoration": False,
+            })
+            self.assertEqual(status["model_issues"], ["修复权重缺失：head.pt"])
+        for operation in (get_pipeline, detector_load, head_hash, detector_hash, load):
+            operation.assert_not_called()
 
     def test_rerun_clears_stale_results_and_generates_a_new_result_url(self):
         task = self.upload_image()

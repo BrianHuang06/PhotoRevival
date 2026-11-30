@@ -1,71 +1,49 @@
+import { Radio, Typography } from "antd";
 import { useAppStore, type RestoreMode } from "@/store/useAppStore";
-import { Zap, SlidersHorizontal, Sparkles } from "lucide-react";
-
-const modes: {
-  value: RestoreMode;
-  label: string;
-  desc: string;
-  icon: typeof Zap;
-}[] = [
+const modes = [
   {
     value: "quick",
     label: "快速修复",
-    desc: "默认参数，一键修复",
-    icon: Zap,
+    description: "自动检测与修复，使用默认设置。",
   },
   {
     value: "fine",
     label: "自定义修复",
-    desc: "调整增强开关与效果比例",
-    icon: SlidersHorizontal,
+    description: "调整温和增强开关与效果比例。",
   },
   {
     value: "enhance_only",
     label: "仅增强",
-    desc: "温和调整亮度与反差",
-    icon: Sparkles,
+    description: "调整全图明暗，保留照片原尺寸。",
   },
-];
-
-export default function ModeSelector() {
+] as const;
+export default function ModeSelector({
+  disabled = false,
+}: {
+  disabled?: boolean;
+}) {
   const { params, setParams } = useAppStore();
-
+  const choose = (mode: RestoreMode) =>
+    setParams(
+      mode === "fine"
+        ? { mode }
+        : { mode, mildEnhancement: true, blendFactor: 1 },
+    );
   return (
-    <div className="space-y-3">
-      <h3 className="text-sm font-semibold text-ivory">修复模式</h3>
-      <div className="space-y-2">
-        {modes.map(({ value, label, desc, icon: Icon }) => (
-          <button
-            key={value}
-            onClick={() => setParams({ mode: value })}
-            className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-all duration-200 ${
-              params.mode === value
-                ? "border-amber-accent/40 bg-amber-accent/10"
-                : "border-dark-700/50 bg-dark-800/50 hover:border-dark-600 hover:bg-dark-700/50"
-            }`}
-          >
-            <div
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
-                params.mode === value
-                  ? "bg-amber-accent/20 text-amber-accent"
-                  : "bg-dark-700 text-ivory-muted"
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-            </div>
-            <div>
-              <p
-                className={`text-sm font-medium ${
-                  params.mode === value ? "text-amber-accent" : "text-ivory"
-                }`}
-              >
-                {label}
-              </p>
-              <p className="text-xs text-ivory-dim">{desc}</p>
-            </div>
-          </button>
-        ))}
-      </div>
-    </div>
+    <Radio.Group
+      className="mode-options"
+      value={params.mode}
+      onChange={(e) => choose(e.target.value)}
+      disabled={disabled}
+    >
+      {modes.map((mode) => (
+        <Radio key={mode.value} value={mode.value}>
+          <span className="mode-label">{mode.label}</span>
+          <Typography.Text type="secondary" className="mode-description">
+            {mode.description}
+          </Typography.Text>
+        </Radio>
+      ))}
+    </Radio.Group>
   );
 }
